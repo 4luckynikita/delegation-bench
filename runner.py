@@ -12,11 +12,13 @@ import secrets
 import shutil
 import signal
 import subprocess
+import sys
 import tempfile
 import threading
 import time
 from prompts import ROOT, prompt, snapshot, EDIT, BRIEFS
 from relay import Relay, LIMIT, WINDOW
+from thermal import monitor
 
 HOME = Path.home()
 HERMES = HOME / ".hermes"
@@ -325,8 +327,11 @@ def run(args):
         thread = threading.Thread(target=relay.serve_forever, daemon=True)
         thread.start()
         try:
-            started = time.time()
-            rc, elapsed = launch(root, args.harness, relay, task, env, cmd, dest)
+            with monitor(args.thermal_host, dest, args.endpoint) as telemetry:
+                started = time.time()
+                rc, elapsed = launch(root, args.harness, relay, task, env, cmd, dest)
+            if "warning" in telemetry:
+                print("Thermal warning:", telemetry["warning"], file=sys.stderr)
         finally:
             relay.shutdown()
         answer, ntools, finished = parse(dest / "events.jsonl", args.harness)
@@ -335,6 +340,7 @@ def run(args):
             [args.harness, "--version"], capture_output=True, text=True, timeout=30
         ).stdout.splitlines()
         report = dict(
+            thermal=telemetry,
             ripgrep=rg_version,
             harness_version=version[0] if version else "unknown",
             window=WINDOW,
@@ -375,6 +381,10 @@ if __name__ == "__main__":
     parser.add_argument("case", type=int, choices=sorted({8, *BRIEFS}))
     parser.add_argument(
         "--style", choices=["natural", "structured"], default="structured"
+    )
+    parser.add_argument(
+        "--thermal-host",
+        help="SSH host for Apple Silicon sensors. Empty string disables.",
     )
     parser.add_argument("--endpoint", required=True)
     parser.add_argument("--model", required=True)

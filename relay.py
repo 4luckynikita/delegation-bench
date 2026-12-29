@@ -56,6 +56,7 @@ class Relay(ThreadingMixIn, HTTPServer):
             json.dumps(body).encode(),
             {"Content-Type": "application/json", "Authorization": "Bearer " + self.key},
         )
+        entry["started_unix_s"] = time.time()
         start = time.monotonic()
         chunks = []
         seen = set()

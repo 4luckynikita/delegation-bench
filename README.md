@@ -62,3 +62,19 @@ OpenCode uses its permission map. Hermes needs pre_tool_call shell hook support 
 A fresh disposable profile and working directory are used per attempt. macOS sandbox rules restrict writes, protect the checkout and home, and restrict outbound IP connections to the loopback relay and Hermes gateway. Hermes needs access to its existing installation, lock and lease directories. No account configuration is copied. A disposable bearer token authenticates the worker to the relay. The actual credential stays in the runner. The relay buffers each streamed response to check tool counts before delivery. First delta is measured upstream, not at the worker. Profiles and setup differ between harnesses. This is a local development aid for trusted synthetic tasks, not a hostile-code isolation boundary. Use a separate disposable machine for untrusted submissions.
 
 Limits per attempt are 600 seconds of worker time, 20 completions and 30 proposed tool calls. The inference request asks for low reasoning effort and up to 4096 output tokens. The declared context is 65,536. The clock includes CLI startup. Tool overhead, warmed caches and internal retries can change results. Examine individual traces before comparing. These public exercises are development examples. Use new withheld tasks for validation.
+
+## Optional M3 Max telemetry
+
+Build the read-only helper on an Apple Silicon Mac with Xcode command line tools. Install it once on the inference Mac using an existing SSH alias. It runs only during the worker phase of an attempt, starting just before the CLI launches. It needs neither sudo nor a fan control app.
+
+```sh
+clang -O2 -fobjc-arc -framework Foundation -framework IOKit sensors.m -o /tmp/delegation-sensors
+ssh studio 'mkdir -p ~/.local/bin'
+scp /tmp/delegation-sensors studio:~/.local/bin/delegation-sensors
+```
+
+Add `--thermal-host studio` to the runner command. For automatic selection, put a mapping such as `{"inference.local":"studio"}` in the ignored file `thermal-hosts.json` at the repository root. Keys are endpoint hostnames without ports. Use `--thermal-host ''` to disable sampling for one run. The remote helper exits when the SSH stream closes.
+
+Each monitored attempt logs `thermal.jsonl` about every five seconds and adds a thermal summary to `report.json`. Check the warning, sample counts and maximum gap before comparing runs. An unavailable monitor leaves the worker score unchanged. Export all local monitored attempts with `python3 thermal.py > runs/thermal.csv`. Timestamps are UTC at receipt on the runner. Each overlapping sample carries the server's average generation speed for that request. Short calls can fall between samples. Full request timings and usage remain in the report.
+
+The helper reads actual RPM for both fans, sampled total system watts, and the highest available temperatures in selected M3 Max performance CPU, efficiency CPU and GPU sensor groups. Sensor names use the [Apple Silicon SMC key reference](https://github.com/sebhildebrandt/macos-smc/blob/main/docs/smc-keys.md). This private interface varies across hardware. Zero fan RPM is valid. Missing or inactive temperature sensors leave blanks. The macOS thermal state is a pressure indicator. Confirm any suspected slowdown with repeated matched workloads before attributing it to throttling.

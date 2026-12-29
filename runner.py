@@ -15,7 +15,7 @@ import subprocess
 import tempfile
 import threading
 import time
-from prompts import ROOT, prompt
+from prompts import ROOT, prompt, snapshot, EDIT
 from relay import Relay, LIMIT, WINDOW
 
 HOME = Path.home()
@@ -24,7 +24,7 @@ EXEC = "/usr/bin/sandbox-exec"
 PATH = "/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 
 
-def sandbox(root, name, port, gateway):
+def sandbox(root, name, port, gateway, case):
     allowed = [root]
     writable = [root]
     if name == "hermes":
@@ -38,11 +38,17 @@ def sandbox(root, name, port, gateway):
     def paths(values):
         return " ".join(f"(subpath {json.dumps(str(p))})" for p in values)
 
+    readonly = (
+        f'(deny file-write* (subpath {json.dumps(str(root/"task"))}))'
+        if case not in EDIT
+        else ""
+    )
     extra = f'(remote ip "localhost:{gateway}")' if name == "hermes" else ""
     return f"""(version 1)(allow default)
     (deny file-read* {paths([HOME,ROOT,Path('/private/tmp')])})
     (allow file-read-metadata) (allow file-read* {paths(allowed)} (literal "{HOME}/.local/bin/{name}"))
     (deny file-write*)(allow file-write* {paths(writable)} (literal "/dev/null"))
+    {readonly}
     (deny network-outbound (remote ip "*:*"))(allow network-outbound {extra} (remote ip "localhost:{port}")
        (remote unix-socket (subpath "{root}")))"""
 
@@ -51,15 +57,18 @@ def setup(root, name, relay, text):
     home, task = root / "home", root / "task"
     home.mkdir()
     task.mkdir()
-    if relay.case == 4:
-        for p in (ROOT / "case04").glob("*.py"):
-            shutil.copyfile(p, task / p.name)
+    for filename, data in snapshot(relay.case).items():
+        (task / filename).write_bytes(data)
     exe = shutil.which(name)
     if not exe:
         raise RuntimeError(f"Missing {name}")
     env = dict(
         HOME=str(home),
-        PATH=PATH,
+        PATH=(
+            str(Path(shutil.which("node")).parent) + ":" + PATH
+            if relay.case in (1, 2)
+            else PATH
+        ),
         USER=HOME.name,
         TMPDIR=str(home) + "/",
         PYTHONDONTWRITEBYTECODE="1",
@@ -106,7 +115,7 @@ def setup(root, name, relay, text):
             "-m",
             relay.model,
             "-t",
-            "file,terminal" if relay.case == 4 else "file",
+            "file,terminal" if relay.case not in (5, 8) else "file",
             "-q",
             text,
         ]
@@ -130,15 +139,22 @@ def setup(root, name, relay, text):
             "external_directory": "deny",
             "task": "deny",
             "webfetch": "deny",
-            "bash": {"*": "deny", "python3 check.py": "allow"},
-            "edit": {"*": "deny", "*/quotes.py": "allow", "*/check.py": "allow"},
+            "bash": {
+                "*": "deny",
+                "python3 check.py": "allow",
+                "node check.mjs": "allow",
+            },
+            "edit": {
+                "*": "deny",
+                **{"*/" + f: "allow" for f in EDIT.get(relay.case, ())},
+            },
         }
         (cfg / "opencode.json").write_text(
             json.dumps(
                 dict(
                     enabled_providers=["local"],
                     provider={"local": provider},
-                    permission=perms if relay.case == 4 else {"*": "deny"},
+                    permission=perms if relay.case != 8 else {"*": "deny"},
                 )
             )
         )
@@ -157,7 +173,7 @@ def setup(root, name, relay, text):
     return (
         task,
         env,
-        [EXEC, "-p", sandbox(root, name, relay.server_port, gateway), *cmd],
+        [EXEC, "-p", sandbox(root, name, relay.server_port, gateway, relay.case), *cmd],
     )
 
 
@@ -180,7 +196,7 @@ def cleanup(proc, profile):
                     groups.add(os.getpgid(pid))
     for sig, grace in [(signal.SIGTERM, 2), (signal.SIGKILL, 2)]:
         for group in groups:
-            with suppress(ProcessLookupError):
+            with suppress(ProcessLookupError, PermissionError):
                 os.killpg(group, sig)
         deadline = time.monotonic() + grace
         while groups and time.monotonic() < deadline:
@@ -190,6 +206,9 @@ def cleanup(proc, profile):
                     os.killpg(group, 0)
                 except ProcessLookupError:
                     groups.remove(group)
+                except PermissionError:
+                    # macOS can return EPERM during group teardown. Require ESRCH.
+                    continue
             if groups:
                 time.sleep(0.05)
         if not groups:
@@ -263,9 +282,13 @@ def run(args):
     ) as relay:
         root = Path(tmp)
         task, env, cmd = setup(root, args.harness, relay, text)
+        original = {p.name: p.read_text() for p in task.iterdir()}
+        snapshot_data = json.dumps(original, sort_keys=True).encode()
+        (dest / "snapshot.json").write_bytes(snapshot_data)
         thread = threading.Thread(target=relay.serve_forever, daemon=True)
         thread.start()
         try:
+            started = time.time()
             rc, elapsed = launch(root, args.harness, relay, task, env, cmd, dest)
         finally:
             relay.shutdown()
@@ -283,14 +306,13 @@ def run(args):
             style=args.style,
             harness=args.harness,
             model=args.model,
-            started_utc=time.strftime(
-                "%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - elapsed)
-            ),
+            started_utc=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(started)),
             elapsed_s=elapsed,
             exit_code=rc,
             tools=ntools,
             calls=relay.calls,
             stop=relay.stop,
+            snapshot_sha256=hashlib.sha256(snapshot_data).hexdigest(),
             prompt_sha256=hashlib.sha256(text.encode()).hexdigest(),
         )
         if relay.stop or rc or not relay.calls:
@@ -309,7 +331,7 @@ def run(args):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("harness", choices=["hermes", "opencode"])
-    parser.add_argument("case", type=int, choices=[4, 8])
+    parser.add_argument("case", type=int, choices=range(1, 9))
     parser.add_argument(
         "--style", choices=["natural", "structured"], default="structured"
     )

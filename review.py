@@ -1,12 +1,13 @@
 """Create unlabeled packets or record a human decision against one packet."""
 
 import argparse
+import hashlib
 import json
 import random
 import re
 import secrets
 from pathlib import Path
-from prompts import ROOT
+from prompts import ROOT, snapshot
 
 RUNS = ROOT / "runs"
 
@@ -16,9 +17,20 @@ def evidence(run):
     if report["status"] != "needs_review":
         raise ValueError(f"{run.name} did not pass mechanical checks")
     pieces = [(run / "prompt.txt").read_text(), (run / "answer.txt").read_text()]
-    if report["case"] == 4:
-        pieces.append((run / "changes.diff").read_text())
-        pieces.append(json.dumps(report["checks"], indent=2))
+    if report["case"] != 8:
+        if "snapshot_sha256" in report:
+            raw = (run / "snapshot.json").read_bytes()
+            if hashlib.sha256(raw).hexdigest() != report["snapshot_sha256"]:
+                raise ValueError("Snapshot mismatch")
+            files = json.loads(raw)
+        else:
+            files = {k: v.decode() for k, v in snapshot(report["case"]).items()}
+        pieces.extend(
+            f"Original {name}\n{data}" for name, data in sorted(files.items())
+        )
+        if (run / "changes.diff").exists():
+            pieces.append((run / "changes.diff").read_text())
+        pieces.append(json.dumps(report.get("checks", {}), indent=2))
         for line in (run / "events.jsonl").read_text().splitlines():
             if not line.startswith("{"):
                 continue

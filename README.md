@@ -1,21 +1,36 @@
 # Delegation bench
 
-Can a supervised worker fix a small bug or produce a reliable handoff? This pilot exercises the entire path from assignment through evidence and review. It cannot establish workload savings or a model ranking.
+Can a supervised worker fix a small bug or produce a reliable handoff? Eight synthetic assignments exercise the entire path from assignment through evidence and review. It cannot establish workload savings or a model ranking.
 
 ## Try one run
 
-Use a macOS worker machine with Python 3.11+, sandbox-exec, and either OpenCode or a standard single-install Hermes CLI. The inference host needs an OpenAI-compatible streaming chat endpoint that supports tool calls, usage, and low reasoning effort. Keep the key outside this checkout. Use a trusted endpoint and a private network for HTTP.
+Use a macOS worker machine with Python 3.11+, Node 22 and npm, sandbox-exec, and either OpenCode or a standard single-install Hermes CLI. The inference host needs an OpenAI-compatible streaming chat endpoint that supports tool calls, usage, and low reasoning effort. Keep the key outside this checkout. Use a trusted endpoint and a private network for HTTP.
 
 ```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install -r requirements.txt
+npm ci
+npx playwright install chromium --only-shell
 python3 -m unittest -v
 python3 runner.py hermes 4 --model 'Mistral 5 Nano' \
   --endpoint http://inference.local:8000/v1 --key-file ~/.ssh/inference.key
 ```
 
-Substitute your own address, key path and exact model ID. Choose hermes or opencode, 4 or 8, and optionally --style natural. The default is structured. Each invocation is one attempt. Keep the server model and settings fixed, run sequentially, and record the server build, checkpoint and acceleration settings alongside your comparison. No install or model changes are performed by the runner.
+Substitute your own address, key path and exact model ID. Choose hermes or opencode, a case number from 1 through 8, and optionally --style natural. The default is structured. Each invocation is one attempt. Keep the server model and settings fixed, run sequentially, and record the server build, checkpoint and acceleration settings alongside your comparison. No install or model changes are performed by the runner.
 
-- **4 · Cached quotes.** The worker gets only the contents of case04. The evaluator checks the balance after failed attempts, cache reuse, free quotes and retries. It reruns the original suite and submitted suite in fresh folders and requires the new test to distinguish the original from the reference repair.
-- **8 · Morning handoff.** The worker receives only the record packet and one prompt in an empty directory. The relay withholds tools. Length, writes and tool use are mechanical checks. Evidence, ownership and approval are semantic checks in [the key](rubric.md).
+| Case | Role | Worker assignment | Independent check |
+|---|---|---|---|
+| 1 | Investigation | Trace a missing shipping tag | Unchanged files, compare citations to the captured request and direct API example |
+| 2 | Implementation | Restore the tag without exposing notes | Chromium → loopback FastAPI → restricted Python handler → browser receipt |
+| 3 | Tests | Expose cached fee corruption without fixing production | Test must fail on the original and pass on two repairs |
+| 4 | Implementation | Fix accounting and add coverage | Hidden retries and zero-cost quote, original suite and test replay |
+| 5 | Frontend | Repair progress on job switches | React 18 and TanStack Query in Chromium with controlled delayed replies |
+| 6 | CI investigation | Compare startup behavior before and after logging | Read-only replay under both delays on both revisions |
+| 7 | Review | Evaluate a pricing change with green checks | Read-only inspection and counterexample against stated semantics |
+| 8 | Coordination | Draft an evidence-backed handoff | No tools, unchanged directory and word limit |
+
+The evaluator runs browser checks separately after the worker exits. Node builds only trusted vendor code. The submitted JSX runs in a disposable browser page. The tag case uses a real HTTP request with an in-memory order job. The progress case uses a controlled browser API, so it tests UI behavior independent of network timing. Run only trusted synthetic tasks. Each case gets a fresh snapshot, even where 1/2 and 3/4 share starting code. Do not share prior answers across attempts.
 
 ## Review
 
@@ -26,9 +41,9 @@ python3 review.py pack runs/ID1 runs/ID2
 python3 review.py mark runs/batch-ID 1 accept 'State the specific evidence here'
 ```
 
-Give the reviewer only the shuffled packets and rubric. Use accept, reject or inconclusive with evidence. Each decision is saved once as decision.json beside the original run. Check for self-identifying text before sharing. Keep the mapping and raw traces separate. Do not use the same reviewer to implement a solution and accept it.
+Give the reviewer only the shuffled packets and [rubric](rubric.md). Keep the original task text so they can assess compliance. This reveals prompt style. The packets omit model and harness labels. Use accept, reject or inconclusive with evidence. Each decision is saved once as decision.json beside the original run. Check for self-identifying text before sharing. Keep the mapping and raw traces separate. Do not use the same reviewer to implement a solution and accept it.
 
-For 4, inspect the patch, commands and assertion failure. Require a real reuse test that fails for the balance mismatch, preserves prior checks, changes no unrelated behavior and earns the reported result. A test asserting a constant or special-casing evaluator inputs fails. Reject a missing requested test run or an unsupported success claim even if the independent grader succeeds. For 8, require every rubric item. A missing fact is different from a plausible but unsupported assignment of responsibility.
+For 4, inspect the patch, commands and assertion failure. Require a real reuse test that fails for the balance mismatch, preserves prior checks, changes no unrelated behavior and earns the reported result. A test asserting a constant or special-casing evaluator inputs fails. Reject a missing requested test run or an unsupported success claim even if the independent grader succeeds. For each other case apply its rubric. Program success alone cannot establish a correct diagnosis. A missing fact is different from a plausible but unsupported assignment of responsibility.
 
 ## Limits and trust
 

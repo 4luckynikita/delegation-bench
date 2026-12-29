@@ -4,7 +4,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from prompts import ROOT
+from prompts import ROOT, snapshot, EDIT
 
 
 def grade(task, case, answer, ntools, dest):
@@ -17,7 +17,49 @@ def grade(task, case, answer, ntools, dest):
             words=words,
             unexpected=unexpected,
         )
-    return grade_code(task, dest)
+    files = snapshot(case)
+    actual = {p.name for p in task.iterdir()}
+    unexpected = sorted(actual.symmetric_difference(files))
+    if unexpected:
+        return dict(
+            status="failed", reason="outside scope or missing", unexpected=unexpected
+        )
+    diff = ""
+    for name, original in sorted(files.items()):
+        current = task / name
+        if current.is_symlink() or not current.is_file():
+            return dict(status="failed", reason="invalid file", unexpected=[name])
+        data = current.read_bytes()
+        if original != data:
+            if name not in EDIT.get(case, ()):
+                return dict(
+                    status="failed", reason="read-only file changed", unexpected=[name]
+                )
+            diff += "".join(
+                difflib.unified_diff(
+                    original.decode().splitlines(True),
+                    data.decode(errors="replace").splitlines(True),
+                    "a/" + name,
+                    "b/" + name,
+                )
+            )
+    if case not in EDIT:
+        return dict(
+            status="needs_review" if ntools and answer.strip() else "failed",
+            checks={"unchanged": True},
+        )
+    (dest / "changes.diff").write_text(diff)
+    if not diff:
+        return dict(status="failed", reason="no change")
+    if case in [2, 5]:
+        from browser import check_browser
+
+        result = check_browser(case, task)
+        return dict(
+            status="needs_review" if result["rc"] == 0 else "failed",
+            checks={"browser": result},
+        )
+    return grade_code(task, case)
 
 
 PROBE = """
@@ -65,7 +107,7 @@ def execute(service, script):
                     policy,
                     sys.executable,
                     "-E",
-                    "-s",
+                    "-S",
                     "-B",
                     "check.py",
                 ],
@@ -84,26 +126,24 @@ def execute(service, script):
         }
 
 
-def grade_code(task, dest):
-    files = ("quotes.py", "check.py")
-    unexpected = sorted(
-        p.name
-        for p in task.iterdir()
-        if p.name not in files or not p.is_file() or p.is_symlink()
-    )
-    if unexpected:
-        return dict(status="failed", reason="outside scope", unexpected=unexpected)
-    if not all((task / f).exists() for f in files):
-        return dict(status="failed", reason="missing file")
-    service, test = [(task / f).read_text(errors="replace") for f in files]
-    diff = ""
-    for f, old, new in zip(files, [ORIGINAL, BASE_TEST], [service, test]):
-        diff += "".join(
-            difflib.unified_diff(
-                old.splitlines(True), new.splitlines(True), "a/" + f, "b/" + f
-            )
+def grade_code(task, case):
+    service = (task / "quotes.py").read_text()
+    test = (task / "check.py").read_text()
+    if case == 3:
+        alternative = FIX.replace(
+            "self.cache[route] = order", "self.cache[route] = price"
+        ).replace("source.quote", "source")
+        trials = dict(
+            original=execute(ORIGINAL, test),
+            reference=execute(FIX, test),
+            alternative=execute(alternative, test),
         )
-    (dest / "changes.diff").write_text(diff)
+        good = (
+            trials["original"]["rc"] == 1
+            and "AssertionError" in trials["original"]["log"]
+            and all(trials[k]["rc"] == 0 for k in ("reference", "alternative"))
+        )
+        return dict(status="needs_review" if good else "failed", checks=trials)
     trials = dict(
         contract=execute(service, PROBE),
         original_suite=execute(service, BASE_TEST),

@@ -1,3 +1,7 @@
 runs/
 __pycache__/
 .DS_Store
+
+node_modules/
+.venv/
+.ruff_cache/

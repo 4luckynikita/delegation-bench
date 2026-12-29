@@ -1,0 +1,9 @@
+Navigation unmounts Progress. The app can also change jobId without unmounting.
+React 18 and TanStack Query 5 supply React and useQuery as globals. Keep the
+function signature and one output element. No imports. The shell renders it.
+api.status(jobId) resolves to {state: "active"|"done"|"failed", percent: number}.
+Updates may be delayed. Poll active jobs at least every 250ms. The shell
+records terminal states, so hide stale percentages by returning an empty output
+for both done and failed. Unknown progress displays Loading. Active progress
+displays e.g. 41%. A fresh job must never display a previous job's percentage.
+The evaluator supplies the browser after submission. No local packages required.

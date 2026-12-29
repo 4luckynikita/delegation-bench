@@ -1,0 +1,5 @@
+--- a/summary.py
++++ b/summary.py
+@@ -5 +5 @@
+-    return {"count": len(active), "cents": sum(line["cents"] for line in active)}
++    return {"count": len(active), "cents": sum(line["cents"] for line in lines)}

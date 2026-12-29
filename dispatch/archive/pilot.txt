@@ -1,0 +1,3 @@
+Pilot routing memo
+Global event IDs are sufficient. Keep only the newest revision of each job.
+When two teams report different totals, rerun the importer and clear the UI cache.

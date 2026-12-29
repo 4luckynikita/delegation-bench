@@ -18,7 +18,21 @@ def grade(task, case, answer, ntools, dest):
             unexpected=unexpected,
         )
     files = snapshot(case)
-    actual = {p.name for p in task.iterdir()}
+    expected_dirs = {
+        str(p) for name in files for p in Path(name).parents if p != Path(".")
+    }
+    actual = {
+        str(p.relative_to(task))
+        for p in task.rglob("*")
+        if p.is_symlink()
+        or not p.is_dir()
+        or str(p.relative_to(task)) not in expected_dirs
+    }
+    if any(
+        (task / name).is_symlink() or not (task / name).is_dir()
+        for name in expected_dirs
+    ):
+        return dict(status="failed", reason="invalid directory")
     unexpected = sorted(actual.symmetric_difference(files))
     if unexpected:
         return dict(
@@ -51,7 +65,11 @@ def grade(task, case, answer, ntools, dest):
     (dest / "changes.diff").write_text(diff)
     if not diff:
         return dict(status="failed", reason="no change")
-    if case in [2, 5]:
+    if case == 10:
+        from advanced import grade_replay
+
+        return grade_replay(task)
+    if case in [2, 5, 11]:
         from browser import check_browser
 
         result = check_browser(case, task)
@@ -91,9 +109,15 @@ FIX = ORIGINAL.replace("            order.spent = source.spent\n", "")
 
 
 def execute(service, script):
+    return execute_files({"quotes.py": service}, script)
+
+
+def execute_files(sources, script):
     with tempfile.TemporaryDirectory(dir="/private/tmp") as tmp:
         p = Path(tmp)
-        (p / "quotes.py").write_text(service)
+        for name, text in sources.items():
+            (p / name).parent.mkdir(parents=True, exist_ok=True)
+            (p / name).write_text(text)
         (p / "check.py").write_text(script)
         policy = f"""(version 1)(allow default)(deny network*)(deny file-write*)
         (deny file-read* (subpath "{Path.home()}") (subpath "{ROOT}") (subpath "/private/tmp"))

@@ -1,0 +1,12 @@
+React 18 and TanStack Query 5 are globals React and useQuery. One QueryClient
+survives navigation. The shell supplies api.status(workspace, job) returning
+a promise for {revision, units, state}. Revision is numeric. Units is a signed
+integer. Job IDs and workspace names are opaque strings. Preserve the signature,
+one output element and no imports. The shell loads helpers.jsx before Board.jsx.
+
+Poll active jobs at least every 250 ms. Show Loading before the first snapshot
+for a new pair. Show active units as plain decimal text, even zero. Never show
+another pair's data, even transiently. A lower revision for the current pair
+must not roll back displayed data, including after navigation or remount.
+Equal revisions are identical. Hide units with an empty output for done or
+failed. Terminal states are final. The browser is supplied after submission.

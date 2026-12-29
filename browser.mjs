@@ -25,7 +25,7 @@ try {
     return route.abort();
   });
   await page.goto(origin+"/");
-  if (origin !== "http://jobs.test") {
+  if (origin !== "http://jobs.test" && origin !== "http://board.test") {
     for (const [order,tag] of [["s42","indigo"],["s43",undefined],["s44","green space"]]) {
       const input = {order,note:"staff only"};
       if (tag !== undefined) input.tag=tag;
@@ -45,6 +45,10 @@ try {
       Object.assign(window,{React,createRoot,useQuery,QueryClient,QueryClientProvider});
     `,resolveDir:process.cwd()},bundle:true,write:false});
     await page.addScriptTag({content:vendor.outputFiles[0].text});
+    if (origin === "http://board.test") {
+      const {checkBoard} = await import("./board.mjs");
+      await checkBoard(page, source);
+    } else {
     const component = await transform(await source("Progress.jsx"), {loader:"jsx"});
     await page.addScriptTag({content:component.code});
     await page.evaluate(() => {
@@ -96,6 +100,7 @@ try {
     await reply("c","done",100);
     await see("");
     console.log("Cleared failure and completion");
+    }
   }
 } finally {
   await browser.close();

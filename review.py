@@ -31,6 +31,9 @@ def evidence(run):
         if (run / "changes.diff").exists():
             pieces.append((run / "changes.diff").read_text())
         pieces.append(json.dumps(report.get("checks", {}), indent=2))
+        denied = run / "denied.jsonl"
+        if denied.exists():
+            pieces.append("Denied requests\n" + denied.read_text())
         for line in (run / "events.jsonl").read_text().splitlines():
             if not line.startswith("{"):
                 continue
@@ -39,6 +42,13 @@ def evidence(run):
                 call = event.get("part", event)
                 state = call.get("state", call)
                 command = state.get("input", {}).get("command")
+                if state.get("status") == "error":
+                    pieces.append(
+                        "Tool error "
+                        + str(state.get("input"))
+                        + " "
+                        + str(state.get("error", ""))[:180]
+                    )
                 if command:
                     pieces.append(
                         "Command " + command + "\n" + str(state.get("output", ""))

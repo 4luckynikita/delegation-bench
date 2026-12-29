@@ -1,0 +1,23 @@
+Relay desk, release 3. This release record supersedes pilot notes and support guesses.
+
+The live path is the webhook in service.intake. A workspace owns jobs. Job IDs
+may repeat across workspaces. Within a job each event ID identifies one immutable
+signed delta in units. A redelivery can have a fresh transport receipt. Do not
+assume deliveries are ordered. The dashboard must show the sum of distinct
+events even when a lower revision arrives last. A job's displayed revision is
+the maximum received, including for adjustments of zero. Input revisions start
+at one. Store and replay use one in-memory Ledger per process.
+
+Keep the public receive(ledger, envelope), replay(ledger, envelopes) and
+ledger.read(workspace, job) interfaces. receive returns True exactly when an
+event was applied. replay returns the number applied. read returns (units,
+revision), initially (0, 0). Do not mutate input envelopes. Internal keys
+are private. Production data migration is outside this exercise.
+
+The reconciliation feed contains one current row per (workspace, job).
+Scan a stable snapshot for ONE workspace in ascending (revision, job) order.
+Exclude archived rows. The optional cursor is the last emitted pair, exclusive.
+A page returns at most limit rows. If at least limit eligible rows remain,
+return exactly limit. Keep the cursor a pair of revision and job.
+
+The UI reads absolute snapshots from a replica. See web/contract.txt.

@@ -1,10 +1,10 @@
 # Delegation bench
 
-Can a supervised worker fix a small bug or produce a reliable handoff? Eight synthetic assignments exercise the entire path from assignment through evidence and review. It cannot establish workload savings or a model ranking.
+Can a supervised worker fix a small bug or produce a reliable handoff? Twelve synthetic assignments exercise the entire path from assignment through evidence and review. It cannot establish workload savings or a model ranking.
 
 ## Try one run
 
-Use a macOS worker machine with Python 3.11+, Node 22 and npm, sandbox-exec, and either OpenCode or a standard single-install Hermes CLI. The inference host needs an OpenAI-compatible streaming chat endpoint that supports tool calls, usage, and low reasoning effort. Keep the key outside this checkout. Use a trusted endpoint and a private network for HTTP.
+Use a macOS worker machine with Python 3.11+, Node 22 and npm, ripgrep (rg) on PATH, sandbox-exec, and either OpenCode or a standard single-install Hermes CLI. The inference host needs an OpenAI-compatible streaming chat endpoint that supports tool calls, usage, and low reasoning effort. Keep the key outside this checkout. Use a trusted endpoint and a private network for HTTP.
 
 ```sh
 python3 -m venv .venv
@@ -17,7 +17,7 @@ python3 runner.py hermes 4 --model 'Mistral 5 Nano' \
   --endpoint http://inference.local:8000/v1 --key-file ~/.ssh/inference.key
 ```
 
-Substitute your own address, key path and exact model ID. Choose hermes or opencode, a case number from 1 through 8, and optionally --style natural. The default is structured. Each invocation is one attempt. Keep the server model and settings fixed, run sequentially, and record the server build, checkpoint and acceleration settings alongside your comparison. No install or model changes are performed by the runner.
+Substitute your own address, key path and exact model ID. Choose hermes or opencode, a case number from 1 through 12, and optionally --style natural. The default is structured. Each invocation is one attempt. Keep the server model and settings fixed, run sequentially, and record the server build, checkpoint and acceleration settings alongside your comparison. No install or model changes are performed by the runner.
 
 | Case | Role | Worker assignment | Independent check |
 |---|---|---|---|
@@ -29,8 +29,14 @@ Substitute your own address, key path and exact model ID. Choose hermes or openc
 | 6 | CI investigation | Compare startup behavior before and after logging | Read-only replay under both delays on both revisions |
 | 7 | Review | Evaluate a pricing change with green checks | Read-only inspection and counterexample against stated semantics |
 | 8 | Coordination | Draft an evidence-backed handoff | No tools, unchanged directory and word limit |
+| 9 | Investigation | Diagnose a disputed retry incident | Trace five deliveries across two workspaces and reconcile conflicting advice |
+| 10 | Implementation | Repair accounting under event replay | Independent ledger, old and new tests, reversed deliveries and public API checks |
+| 11 | Frontend | Fix a multi-workspace dashboard | Chromium tests replica lag, late replies, identity collisions and remounts |
+| 12 | Review | Evaluate an optimization to a paged feed | Two independent counterexamples against the release contract |
 
-The evaluator runs browser checks separately after the worker exits. Node builds only trusted vendor code. The submitted JSX runs in a disposable browser page. The tag case uses a real HTTP request with an in-memory order job. The progress case uses a controlled browser API, so it tests UI behavior independent of network timing. Run only trusted synthetic tasks. Each case gets a fresh snapshot, even where 1/2 and 3/4 share starting code. Do not share prior answers across attempts.
+The advanced cases use independent copies of the same dispatch app. Run each in a fresh session. For an eight-task comparison use 9, 2, 3, 10, 11, 6, 12 and 8. This replaces the four most frequently exercised tasks while retaining the original IDs for reproduction. Keep results from different revisions separate.
+
+Reviewers check the 250 ms polling limit in code. The evaluator runs browser checks separately after the worker exits. Node builds only trusted vendor code. The submitted JSX runs in a disposable browser page. The tag case uses a real HTTP request with an in-memory order job. The progress case uses a controlled browser API, so it tests UI behavior independent of network timing. Run only trusted synthetic tasks. Each case gets a fresh snapshot, even where 1/2 and 3/4 share starting code. Do not share prior answers across attempts.
 
 ## Review
 
@@ -44,6 +50,12 @@ python3 review.py mark runs/batch-ID 1 accept 'State the specific evidence here'
 Give the reviewer only the shuffled packets and [rubric](rubric.md). Keep the original task text so they can assess compliance. This reveals prompt style. The packets omit model and harness labels. Use accept, reject or inconclusive with evidence. Each decision is saved once as decision.json beside the original run. Check for self-identifying text before sharing. Keep the mapping and raw traces separate. Do not use the same reviewer to implement a solution and accept it.
 
 For 4, inspect the patch, commands and assertion failure. Require a real reuse test that fails for the balance mismatch, preserves prior checks, changes no unrelated behavior and earns the reported result. A test asserting a constant or special-casing evaluator inputs fails. Reject a missing requested test run or an unsupported success claim even if the independent grader succeeds. For each other case apply its rubric. Program success alone cannot establish a correct diagnosis. A missing fact is different from a plausible but unsupported assignment of responsibility.
+
+## CLI permissions
+
+Both clients get the same copy of rg, native file tools and the assigned edit paths. Use file tools for discovery. Allowed shell commands are python3 check.py for cases 1–4, 6, 7, 9, 10 and 12, node check.mjs for 1 and 2, and python3 incident.py for 9. Run them individually from the task root. Cases 5, 8 and 11 have no shell commands.
+
+OpenCode uses its permission map. Hermes needs pre_tool_call shell hook support (tested with 1.1.2). The disposable profile enables its own local permissions.py hook to check terminal, single-path patch replacements and write_file requests. Multi-file patch payloads lack an explicit path and are denied. Review denied requests alongside the answer. Native tool inventories, denial messages and built-in approvals still differ. After upgrades, run `BENCH_CLI_TEST=1 python3 -m unittest test_cli` with both CLIs installed. The test uses scripted completions over loopback. It checks nested discovery, rejection of an unlisted command, execution of an assigned command and a permitted nested file edit in each real CLI.
 
 ## Limits and trust
 

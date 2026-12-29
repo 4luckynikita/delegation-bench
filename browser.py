@@ -72,6 +72,8 @@ def replay(task, origin):
 
 
 def check_browser(case, task):
+    if case == 11:
+        return replay(task, "http://board.test")
     if case == 5:
         return replay(task, "http://jobs.test")
     with orders_api(task) as (origin, receipts):

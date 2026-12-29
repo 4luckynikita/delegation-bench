@@ -1,0 +1,11 @@
+--- a/service/feed.py
++++ b/service/feed.py
+@@ -3,5 +3,5 @@
+
+ def page(rows, workspace, after, limit):
+-    ordered = sorted((r for r in rows if visible(r, workspace)), key=position)
+-    remaining = [r for r in ordered if after is None or position(r) > after]
+-    return remaining[:limit]
++    ordered = sorted(rows, key=position)
++    remaining = [r for r in ordered if after is None or r["revision"] > after[0]]
++    return [r for r in remaining[:limit] if visible(r, workspace)]

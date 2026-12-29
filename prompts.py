@@ -36,12 +36,15 @@ FOLDERS = {
     5: "jobs",
     6: "startup",
     7: "review-case",
+    **dict.fromkeys((9, 10, 11, 12), "dispatch"),
 }
 EDIT = {
     2: ("orders.py", "transport.mjs"),
     3: ("check.py",),
     4: ("quotes.py", "check.py"),
     5: ("Progress.jsx",),
+    10: ("service/intake.py", "service/ledger.py", "check.py"),
+    11: ("web/Board.jsx", "web/helpers.jsx"),
 }
 BRIEFS = {
     1: (
@@ -60,6 +63,26 @@ BRIEFS = {
         "Only edit check.py. Preserve existing tests. Run python3 check.py against the broken service, explain the failure, and leave production unchanged.",
     ),
     4: (GOAL, RULES, WORK),
+    9: (
+        "Support blames the UI cache for a wrong balance after a webhook retry. Investigate the captured incident.",
+        "Use docs/release.txt as authority. Trace the live code, isolate each independent loss of correctness, give actual and expected final tuples for both teams and explain why the pilot fix is unsafe.",
+        "Read only. Run python3 incident.py and python3 check.py. Cite relevant rows, symbols and gaps in coverage. Separate replay evidence from production hypotheses.",
+    ),
+    10: (
+        "Repair replay accounting across workspaces, including retries that arrive under new receipts.",
+        "Follow docs/release.txt over pilot advice. Preserve public interfaces, handle out-of-order adjustments and keep the visible tests. Add regressions for replay identity, isolation and revision ordering.",
+        "Only edit service/intake.py, service/ledger.py and check.py. Run python3 check.py. Report actual results and explain why the fix works.",
+    ),
+    11: (
+        "Users see another team's balance or an older total when switching dashboards. Fix the live board.",
+        "Follow web/contract.txt and docs/release.txt. Handle delayed responses, stale replicas, remounts and terminal states.",
+        "Only edit web/Board.jsx and web/helpers.jsx. Explain the fix and give verification steps. The evaluator runs the browser separately.",
+    ),
+    12: (
+        "Review feed.diff. The author says a green suite proves that limiting early is safe.",
+        "Use docs/release.txt. Identify independent pagination defects with a minimal input, exact expected and actual page for each. Trace the helpers and explain the impact on clients.",
+        "Read only. Run python3 check.py. Give a verdict, cite evidence and propose a minimal correction. Limit the review to the feed change.",
+    ),
     5: (
         "Repair stale progress when leaving an order job, returning or switching jobs.",
         "Follow contract.txt including delayed replies and terminal states. Avoid showing a previous job even briefly.",
@@ -83,7 +106,7 @@ def snapshot(case):
         return {}
     folder = ROOT / FOLDERS[case]
     return {
-        p.name: p.read_bytes()
-        for p in folder.iterdir()
+        str(p.relative_to(folder)): p.read_bytes()
+        for p in folder.rglob("*")
         if p.suffix in {".py", ".txt", ".diff", ".mjs", ".jsx"}
     }

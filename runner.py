@@ -15,7 +15,7 @@ import subprocess
 import tempfile
 import threading
 import time
-from prompts import ROOT, prompt, snapshot, EDIT
+from prompts import ROOT, prompt, snapshot, EDIT, BRIEFS
 from relay import Relay, LIMIT, WINDOW
 
 HOME = Path.home()
@@ -48,6 +48,8 @@ def sandbox(root, name, port, gateway, case):
     (deny file-read* {paths([HOME,ROOT,Path('/private/tmp')])})
     (allow file-read-metadata) (allow file-read* {paths(allowed)} (literal "{HOME}/.local/bin/{name}"))
     (deny file-write*)(allow file-write* {paths(writable)} (literal "/dev/null"))
+    (deny file-write* (subpath "{root}/bin") (literal "{root}/home/permissions.py")
+        (literal "{root}/home/permissions.json"))
     {readonly}
     (deny network-outbound (remote ip "*:*"))(allow network-outbound {extra} (remote ip "localhost:{port}")
        (remote unix-socket (subpath "{root}")))"""
@@ -58,21 +60,38 @@ def setup(root, name, relay, text):
     home.mkdir()
     task.mkdir()
     for filename, data in snapshot(relay.case).items():
+        (task / filename).parent.mkdir(parents=True, exist_ok=True)
         (task / filename).write_bytes(data)
     exe = shutil.which(name)
     if not exe:
         raise RuntimeError(f"Missing {name}")
+    rg = shutil.which("rg")
+    if not rg:
+        raise RuntimeError("Install ripgrep and put rg on PATH")
+    commands = []
+    for command in ("python3 check.py", "node check.mjs"):
+        if (task / command.split()[1]).is_file():
+            commands.append(command)
+    if relay.case == 9:
+        commands.append("python3 incident.py")
+    if relay.case == 11:
+        commands.clear()
     env = dict(
         HOME=str(home),
         PATH=(
             str(Path(shutil.which("node")).parent) + ":" + PATH
-            if relay.case in (1, 2)
+            if (task / "check.mjs").is_file()
             else PATH
         ),
         USER=HOME.name,
         TMPDIR=str(home) + "/",
         PYTHONDONTWRITEBYTECODE="1",
     )
+    tools = root / "bin"
+    tools.mkdir()
+    shutil.copyfile(Path(rg).resolve(), tools / "rg")
+    (tools / "rg").chmod(0o555)
+    env["PATH"] = str(tools) + ":" + env["PATH"]
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         gateway = sock.getsockname()[1]
@@ -86,6 +105,13 @@ def setup(root, name, relay, text):
             OPENAI_API_KEY=relay.token,
             OPENAI_BASE_URL=relay.url,
         )
+        hook = home / "permissions.py"
+        shutil.copyfile(ROOT / hook.name, hook)
+        hook.with_suffix(".json").write_text(
+            json.dumps(
+                dict(task=str(task), commands=commands, edits=EDIT.get(relay.case, ()))
+            )
+        )
         (profile / "config.yaml").write_text(
             json.dumps(
                 {
@@ -95,6 +121,15 @@ def setup(root, name, relay, text):
                         base_url=relay.url,
                         context_length=WINDOW,
                     ),
+                    "hooks_auto_accept": True,
+                    "hooks": {
+                        "pre_tool_call": [
+                            {
+                                "matcher": "^(terminal|patch|write_file)$",
+                                "command": f"/usr/bin/python3 -I -S {hook}",
+                            }
+                        ]
+                    },
                     "webapp": dict(enabled=True, host="127.0.0.1", port=gateway),
                 }
             )
@@ -115,7 +150,7 @@ def setup(root, name, relay, text):
             "-m",
             relay.model,
             "-t",
-            "file,terminal" if relay.case not in (5, 8) else "file",
+            "file,terminal" if commands else "file",
             "-q",
             text,
         ]
@@ -141,8 +176,7 @@ def setup(root, name, relay, text):
             "webfetch": "deny",
             "bash": {
                 "*": "deny",
-                "python3 check.py": "allow",
-                "node check.mjs": "allow",
+                **{cmd: "allow" for cmd in commands},
             },
             "edit": {
                 "*": "deny",
@@ -282,9 +316,12 @@ def run(args):
     ) as relay:
         root = Path(tmp)
         task, env, cmd = setup(root, args.harness, relay, text)
-        original = {p.name: p.read_text() for p in task.iterdir()}
+        original = {name: (task / name).read_text() for name in snapshot(args.case)}
         snapshot_data = json.dumps(original, sort_keys=True).encode()
         (dest / "snapshot.json").write_bytes(snapshot_data)
+        rg_version = subprocess.check_output(
+            [root / "bin/rg", "--version"], text=True
+        ).splitlines()[0]
         thread = threading.Thread(target=relay.serve_forever, daemon=True)
         thread.start()
         try:
@@ -298,6 +335,7 @@ def run(args):
             [args.harness, "--version"], capture_output=True, text=True, timeout=30
         ).stdout.splitlines()
         report = dict(
+            ripgrep=rg_version,
             harness_version=version[0] if version else "unknown",
             window=WINDOW,
             reasoning_effort="low",
@@ -315,6 +353,9 @@ def run(args):
             snapshot_sha256=hashlib.sha256(snapshot_data).hexdigest(),
             prompt_sha256=hashlib.sha256(text.encode()).hexdigest(),
         )
+        denied = root / "home/denied.jsonl"
+        if denied.is_file():
+            shutil.copyfile(denied, dest / "denied.jsonl")
         if relay.stop or rc or not relay.calls:
             report["status"] = relay.stop or "incomplete"
         elif relay.calls[-1].get("finish") == "length":
@@ -331,7 +372,7 @@ def run(args):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("harness", choices=["hermes", "opencode"])
-    parser.add_argument("case", type=int, choices=range(1, 9))
+    parser.add_argument("case", type=int, choices=sorted({8, *BRIEFS}))
     parser.add_argument(
         "--style", choices=["natural", "structured"], default="structured"
     )

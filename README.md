@@ -2,6 +2,8 @@
 
 Can a supervised worker fix a small bug or produce a reliable handoff? Twelve synthetic assignments exercise the entire path from assignment through evidence and review. It cannot establish workload savings or a model ranking.
 
+[Read the 80-attempt Hermes comparison](results/hermes-80/README.md) across five local models, including blind review, failure analysis and per-attempt scores.
+
 ## Try one run
 
 Use a macOS worker machine with Python 3.11+, Node 22 and npm, ripgrep (rg) on PATH, sandbox-exec, and either OpenCode or a standard single-install Hermes CLI. The inference host needs an OpenAI-compatible streaming chat endpoint that supports tool calls, usage, and low reasoning effort. Keep the key outside this checkout. Use a trusted endpoint and a private network for HTTP.

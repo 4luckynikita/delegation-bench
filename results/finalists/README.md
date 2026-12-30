@@ -1,6 +1,6 @@
 # Three finalists on Hermes
 
-**Baseline in progress.** The first attempt produced a complete submission with telemetry. No verdicts yet. The [selective retries](../hermes-80/retry-8192.md) left a question open. Which worker produces the most correct, ready-to-use results if every assignment gets the same response budget?
+**Baseline · 16/48 attempts saved.** Nano (16 passed automated checks). Judgment pending.
 
 ## Plan recorded before judging
 

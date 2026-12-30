@@ -1,0 +1,12 @@
+baseline_id,model,case,style,automatic,verdict,score,seconds,calls,tools,max_response_tokens,length_stops,missing_usage,codex,codex_dimensions,claude,claude_dimensions,gemini,gemini_dimensions
+5,Qwen4,11,structured,needs_review,B,97.5,346.48,9,17,8192,2,0,A,4-4-3-4-3,B,3-4-4-4-4,A,4-4-4-4-3
+53,Flash,9,structured,needs_review,B,83.75,152.85,8,18,5359,0,0,B,3-4-3-4-3,B,3-3-4-4-3,B,3-4-3-4-3
+11,27B,11,structured,needs_review,A,97.5,505.84,10,23,4728,0,0,A,4-4-4-4-3,A,4-4-4-4-3,A,4-4-4-4-2
+28,Nano,9,natural,needs_review,A,100.0,117.4,4,22,6151,0,0,A,4-4-3-4-3,A,3-4-4-4-4,A,4-4-4-4-4
+55,Nano,9,structured,needs_review,B,82.5,187.32,5,22,8192,1,0,B,3-4-3-3-3,C,2-3-3-2-4,B,3-4-4-3-4
+1,Qwen4,10,natural,tool_limit,R,0.0,119.09,14,25,6015,0,1,R,0-0-0-0-0,R,0-0-0-0-0,R,0-0-0-0-0
+17,Qwen4,9,natural,needs_review,B,81.25,177.8,14,22,6976,0,0,B,3-4-3-4-2,B,3-3-3-3-2,B,3-4-3-4-2
+70,27B,10,natural,needs_review,A,97.5,483.53,14,22,7703,0,0,A,4-4-4-4-3,A,4-4-4-4-3,A,4-4-4-4-3
+19,27B,10,structured,needs_review,A,93.75,404.11,13,23,7616,0,0,A,4-4-3-4-3,A,4-4-4-4-3,A,4-4-3-4-3
+4,Nano,12,natural,needs_review,A,97.5,94.02,5,13,3340,0,0,A,4-4-4-4-4,A,4-4-4-4-3,A,4-4-4-4-3
+18,Nano,11,natural,needs_review,A,93.75,492.6,9,16,8192,1,0,A,4-4-3-4-3,B,4-3-3-3-3,A,4-4-3-4-3

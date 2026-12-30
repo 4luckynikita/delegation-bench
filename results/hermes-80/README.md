@@ -1,5 +1,7 @@
 # Hermes worker benchmark · 80 attempts
 
+[Follow-up at 8,192 tokens](retry-8192.md) revisits all 11 length stops. The original results below are unchanged.
+
 **Muse was the fastest way to get useful work. Flash tied it on useful results. Nano produced the most work ready to accept immediately.** All three judges ranked Muse first and Flash second on mean weighted score. With only eight distinct tasks, the gap between those two is too small to pick a universal winner.
 
 | Worker | Ready A | Minor edits B | Major edits C | No submission R | Useful / 16 | Mean / 100 | Median seconds | Useful / worker hour | Decode tokens/s |

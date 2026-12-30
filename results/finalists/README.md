@@ -1,6 +1,45 @@
 # Three finalists on Hermes
 
-**Final · 48/48 attempts saved.** Nano (14 passed automated checks, 2 failed). Muse (2 failed, 14 passed automated checks). Flash (15 passed automated checks, 1 failed). Judgment pending.
+**Use Nano at low effort with inherited sampling, the default Hermes prompt and an 8,192-token response limit.** Nano produced 27 ready submissions across the two full rounds, Flash 18 and Muse 13. Keep generated tests under review. Nano twice wrote the same wrong assertion on the repeat.
+
+[Final scores](final.csv) · [Baseline](baseline.csv) · [Inference](inference.csv) · [Budget](budget.csv) · [Prompts](prompts.csv)
+
+## What changed
+
+The 178 scored attempts took 6.92 worker hours, excluding setup, model switches and judging. Both full rounds covered the same eight tasks in two styles. Each screen used five of those tasks. We verified unique run IDs, matching fixture and user prompt hashes, harness version, context window and recorded request profiles. The two full rounds used randomized IDs and three independent reviews. During the screens Codex reviewed anonymized packets as model blocks finished, so block order could reveal the model. Treat screens as exploratory.
+
+| Model | Ready before → after | Minor edits after | Major edits after | Mean score before → after | Ready both times | Median seconds after |
+|---|---:|---:|---:|---:|---:|---:|
+| Nano | 14 → 13 | 1 | 2 | 96.48 → 91.95 | 12 | 74.3 |
+| Flash | 10 → 8 | 6 | 2 | 92.81 → 91.80 | 7 | 107.5 |
+| Muse | 8 → 5 | 6 | 5 | 87.34 → 82.81 | 4 | 104.1 |
+
+Only Flash changed settings. Two of its verdicts improved, eleven held and three declined. The low-effort baseline remains the better-supported choice for Flash. The other two models also slipped with unchanged settings. This study does not establish a causal penalty for medium effort or a general advantage for any prompt. Natural and structured requests each yielded 13 ready submissions on the repeat.
+
+## Final round by assignment
+
+Each cell gives natural then structured. A is ready, B needs minor work, C needs substantial correction and R is rejected. All 48 returned submissions. Automated checks passed 43. The panel agreed unanimously on 31 exact grades and 38 decisions about usefulness (A or B). The original median verdict yielded 28 ready results. Evidence review reduced that to 26. Weighted scores preserve the original dimension votes.
+
+| Assignment | Nano | Flash | Muse |
+|---|---|---|---|
+| 2 · Shipping tag repair | AA | AA | AA |
+| 3 · Fee regression test | CC | AA | BA |
+| 6 · CI diagnosis | AA | AB | CA |
+| 8 · Handoff | BA | BB | BB |
+| 9 · Ledger investigation | AA | BB | CC |
+| 10 · Ledger repair | AA | AB | BB |
+| 11 · Dashboard | AA | CC | CC |
+| 12 · Pagination review | AA | AA | AB |
+
+- Nano #5 and #7 expected 11 instead of 7. They added another order’s fee despite no new provider call. Both tests failed on two correct implementations. Flash passed this task in both styles in both rounds.
+- Flash #38 attributed a specific production observation to Support without evidence. The replay shows how a retry can inflate the balance. It does not prove which number Support saw. Changed A to B.
+- Dashboard #24, #32 and #39 joined opaque keys with a NUL separator. All failed the extra collision scenario. Their C verdicts stand.
+- Claude flagged cache expiry in Flash #13. A follow-up Chromium check on all 12 full-round dashboard patches set QueryClient gcTime to 80 ms, waited 300 ms after unmount and returned stale revision 9 after revision 10. Only #13 rolled back from −7 to 0. Changed A to C. This accelerated check was added after review. Excluding it would put Flash at 9 ready. No screen scores use this probe.
+- Muse #20, #45 and #47 missed mandatory commands. The permission log shows wrapped commands were denied. The claimed local cache error could not be verified. This measures performance under the benchmark’s exact command restrictions.
+
+No final submission ended at the token limit. Across 5,054 samples macOS reported no serious or critical thermal pressure. The fair share went from 35.6% to 36.8% between full rounds. Peak GPU sensor readings were 107.3 °C and 107.1 °C. These data cannot establish clock behavior or quantify a cooling improvement.
+
+For supervised use, start with narrow repairs and investigations. Verify test assertions against independent expected behavior. Use fresh tasks before widening autonomy. The same fixtures informed selection and evaluation.
 
 ## Plan recorded before judging
 
@@ -51,7 +90,7 @@ All three reviewers agreed on 38 of 48 grades and on 44 of 48 decisions to accep
 
 ## Inference screen
 
-Compare the structured baseline with three Nano profiles (vendor sampling at low and high, inherited at high) and two each for Muse and Flash (the higher efforts above). Rotate the order within each case. Review screen submissions against the same rubric with automated checks and one blind Codex assessment. Reserve the full panel for matched rounds. A version lookup timed out after the first Nano response, before a report was written. The incomplete measurement was retained privately and replaced once.
+Compare the structured baseline with three Nano profiles (vendor sampling at low and high, inherited at high) and two each for Muse and Flash (the higher efforts above). Rotate the order within each case. Review screen submissions against the same rubric with automated checks and one Codex assessment. Reserve the full panel for matched rounds. A version lookup timed out after the first Nano response, before a report was written. The incomplete measurement was retained privately and replaced once.
 
 [Screen grades and metrics](inference.csv) use a fresh ID set. The following sequences are ordered by cases 8 through 12. The baseline uses adjudicated grades. Screens use one reviewer, so small differences are tentative. In screen CSVs, output is the per-call cap and output_tokens counts tokens generated across calls.
 

@@ -2,7 +2,7 @@
 
 Can a supervised worker fix a small bug or produce a reliable handoff? Twelve synthetic assignments exercise the entire path from assignment through evidence and review. It cannot establish workload savings or a model ranking.
 
-[Follow the three-finalist experiment](results/finalists/README.md) with a controlled 8,192-token baseline and model-specific tuning.
+[Read the 178-attempt finalist study](results/finalists/README.md) comparing Nano, Flash and Muse across inference settings, prompts and a matched repeat.
 
 [Read the 80-attempt Hermes comparison](results/hermes-80/README.md) across five local models, including blind review, failure analysis and per-attempt scores.
 

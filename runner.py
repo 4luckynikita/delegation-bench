@@ -17,7 +17,7 @@ import tempfile
 import threading
 import time
 from prompts import ROOT, prompt, snapshot, EDIT, BRIEFS
-from relay import Relay, LIMIT, WINDOW
+from relay import Relay, LIMIT, WINDOW, SAMPLING, GUIDANCE
 from thermal import monitor
 
 HOME = Path.home()
@@ -168,7 +168,7 @@ def setup(root, name, relay, text):
             options=dict(baseURL=relay.url, apiKey=relay.token),
             models={
                 relay.model: dict(
-                    name=relay.model, limit=dict(context=WINDOW, output=4096)
+                    name=relay.model, limit=dict(context=WINDOW, output=relay.output)
                 )
             },
         )
@@ -315,6 +315,8 @@ def run(args):
         args.model,
         token,
         args.case,
+        output=args.max_output, effort=args.effort,
+        sampling=args.sampling, guidance=args.guidance,
     ) as relay:
         root = Path(tmp)
         task, env, cmd = setup(root, args.harness, relay, text)
@@ -344,8 +346,11 @@ def run(args):
             ripgrep=rg_version,
             harness_version=version[0] if version else "unknown",
             window=WINDOW,
-            reasoning_effort="low",
-            max_output=4096,
+            reasoning_effort=relay.effort,
+            sampling=relay.sampling,
+            guidance=relay.guidance,
+            system_append=GUIDANCE[relay.guidance],
+            max_output=relay.output,
             case=args.case,
             style=args.style,
             harness=args.harness,
@@ -386,6 +391,10 @@ if __name__ == "__main__":
         "--thermal-host",
         help="SSH host for Apple Silicon sensors. Empty string disables.",
     )
+    parser.add_argument("--max-output", type=int, choices=[4096, 8192, 16384], default=4096)
+    parser.add_argument("--effort", choices=["low", "medium", "high", "xhigh", "max"], default="low")
+    parser.add_argument("--sampling", choices=SAMPLING, default="inherit")
+    parser.add_argument("--guidance", choices=GUIDANCE, default="default")
     parser.add_argument("--endpoint", required=True)
     parser.add_argument("--model", required=True)
     parser.add_argument("--key-file", type=Path, required=True)

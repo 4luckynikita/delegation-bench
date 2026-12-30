@@ -12,13 +12,33 @@ TOOLS = 30
 WINDOW = 65536
 
 
+SAMPLING = {
+    "inherit": {},
+    "nano": dict(temperature=1.0, top_p=1.0, min_p=0.005),
+    "muse": dict(temperature=1.0, top_p=0.95, top_k=64),
+    "flash": dict(temperature=1.0, top_p=0.95, top_k=20, min_p=0.0,
+                  presence_penalty=0.0, repetition_penalty=1.0),
+}
+GUIDANCE = {
+    "default": "",
+    "procedure": "Read the assignment and relevant evidence first. Identify each requirement. Work within scope, then check your result against every requirement before answering.",
+    "evidence": "Treat claims as hypotheses. Look for counterexamples and separate direct observations from inference. Report only supported conclusions and disclose unverified behavior.",
+    "delegation": "Use only the delegated scope and tools. Use file tools for discovery. Run each requested command exactly as written, separately, without a shell prefix, extra flags or chaining. If a command is denied, check its spelling and scope. Report the actual outcome concisely.",
+}
+
+
 class Relay(ThreadingMixIn, HTTPServer):
     daemon_threads = True
 
-    def __init__(self, endpoint, key, model, token, case):
+    def __init__(self, endpoint, key, model, token, case, *, output=4096,
+                 effort="low", sampling="inherit", guidance="default"):
         super().__init__(("127.0.0.1", 0), Handler)
         self.endpoint, self.key, self.model = endpoint.rstrip("/"), key, model
         self.token, self.case = token, case
+        self.output = output
+        self.effort = effort
+        self.sampling = sampling
+        self.guidance = guidance
         self.lock = threading.Lock()
         self.calls = []
         self.stop = None
@@ -44,12 +64,28 @@ class Relay(ThreadingMixIn, HTTPServer):
             offered = []
         if not body.get("stream") or body.get("model") != self.model:
             raise ValueError("Unexpected request type or model")
+        extra = GUIDANCE[self.guidance]
+        if extra:
+            messages = body["messages"]
+            if messages and messages[0]["role"] == "system":
+                system = messages[0]["content"]
+                if isinstance(system, str):
+                    messages[0]["content"] = system + "\n\n" + extra
+                else:
+                    system.append(dict(type="text", text=extra))
+            else:
+                messages.insert(0, dict(role="system", content=extra))
         body.update(
-            max_tokens=4096,
-            reasoning_effort="low",
+            **SAMPLING[self.sampling],
+            max_tokens=self.output,
+            reasoning_effort=self.effort,
             stream_options={"include_usage": True},
         )
         entry = {"tools": [t["function"]["name"] for t in offered], "attempts": []}
+        entry["sampling"] = {
+            k: body[k] for k in ("temperature", "top_p", "top_k", "min_p",
+                                 "presence_penalty", "repetition_penalty") if k in body
+        }
         self.calls.append(entry)
         req = urllib.request.Request(
             self.endpoint + "/chat/completions",

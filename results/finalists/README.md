@@ -20,3 +20,19 @@ Hermes 1.1.2 on a separate Mac uses the oMLX API over wired Ethernet on a 128 Gi
 The server was cleaned and both fans now use a 40–90 °C ramp, with GPU cluster average on the left and CPU core average on the right. Compare matched tasks and report thermal pressure alongside sensor peaks. Hardware, networking and response limits changed together, so historical differences cannot isolate the effect of cleaning.
 
 Only aggregate results, sanitized settings and per-attempt metrics belong here. Keep credentials, machine addresses, raw sessions and transcripts private.
+
+## Reproducing the settings
+
+Append `--max-output 8192 --effort low` to the [Hermes example](../../README.md). Defaults without these flags still match the original 4,096-token experiment. The baseline used a private copy of 5d0f862 with the response limit and its report field changed. Later rounds use the equivalent options in this repository. The relay applies request settings without editing the server. Each new report includes requested sampling fields per call and the system text appended, if any. Server defaults do not appear in the request log.
+
+| Worker | Baseline sampling on this host | Candidate settings and source |
+|---|---|---|
+| Nano | Temperature 1, top-p 0.95, top-k 0, min-p 0 | [Mistral](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview) suggests temperature 1, top-p 1 and min-p 0.005. Compare `--sampling nano` with inherited sampling. Test high effort. |
+| Muse | Temperature 1, top-p 0.95, top-k 64 | Already matches [Meta](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B). Test medium and high effort. |
+| Flash | Temperature 1, top-p 0.95, top-k 20 | Matches the [Qwen thinking profile](https://huggingface.co/Qwen/Qwen3.8-Flash-Next). Test medium and xhigh effort. |
+
+A real Hermes request against a scripted endpoint sent no sampling overrides. The installed oMLX code gives explicit requests priority unless sampling is forced. The local templates read reasoning effort. Effort names describe a requested setting and vary in meaning across families.
+
+For screening, use structured requests for 8, 9, 10, 11 and 12. Reserve cases 2, 3 and 6 and natural wording for the matched comparison. Prefer more ready results with no loss in useful outcomes or new material defects. Require evidence of a gain before promoting a change. Break ties by simplicity and then worker time. Track length, tool and timeout failures separately. Consider 16,384 only where truncation persists. Keep acceleration and weight formats fixed for the main comparison.
+
+The `--guidance` choices are default (no change), procedure, evidence and delegation. Delegation explicitly addresses this harness’s command restrictions. Treat any benefit from it as specific to this workflow. See [relay.py](../../relay.py) for the exact wording and fields. Prompt additions apply to the system message. The user assignment stays unchanged.

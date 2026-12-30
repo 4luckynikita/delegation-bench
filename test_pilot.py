@@ -86,6 +86,27 @@ class Pilot(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "tool_limit"):
                     relay.capture(dict(model="test", stream=True))
 
+    def test_experiment_request(self):
+        from io import BytesIO
+        from unittest.mock import patch
+        import json
+        from relay import GUIDANCE
+
+        with patch("urllib.request.OpenerDirector.open") as send:
+            for options in [{}, dict(output=8192, effort="high", sampling="nano",
+                                     guidance="delegation")]:
+                send.return_value = BytesIO(b"data: [DONE]\n\n")
+                with Relay("http://example.invalid", "secret", "m", "t", 9, **options) as r:
+                    r.capture(dict(model="m", stream=True, temperature=0.4,
+                                   messages=[dict(role="system", content="base")]))
+                    body = json.loads(send.call_args.args[0].data)
+                    self.assertEqual(body["max_tokens"], 8192 if options else 4096)
+                    self.assertEqual(body["reasoning_effort"], "high" if options else "low")
+                    self.assertEqual(body["temperature"], 1 if options else 0.4)
+                    self.assertEqual(r.calls[0]["sampling"]["temperature"], body["temperature"])
+                    suffix = "\n\n" + GUIDANCE["delegation"] if options else ""
+                    self.assertEqual(body["messages"][0]["content"], "base" + suffix)
+
     def test_review(self):
         from unittest.mock import patch
         import review

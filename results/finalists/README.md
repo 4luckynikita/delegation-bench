@@ -1,6 +1,6 @@
 # Three finalists on Hermes
 
-**Prompts · 15/45 attempts saved.** Nano (15 passed automated checks). Judgment pending.
+**Prompts · 30/45 attempts saved.** Nano (15 passed automated checks). Muse (14 passed automated checks, 1 failed). Judgment pending.
 
 ## Plan recorded before judging
 

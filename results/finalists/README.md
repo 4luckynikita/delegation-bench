@@ -1,6 +1,6 @@
 # Three finalists on Hermes
 
-**Inference · 15/35 attempts saved.** Nano (13 passed automated checks, 2 incomplete). Judgment pending.
+**Inference · 25/35 attempts saved.** Nano (13 passed automated checks, 2 incomplete). Muse (9 passed automated checks, 1 tool limit). Judgment pending.
 
 ## Plan recorded before judging
 

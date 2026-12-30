@@ -1,6 +1,6 @@
 # Three finalists on Hermes
 
-**Prompts · 30/45 attempts saved.** Nano (15 passed automated checks). Muse (14 passed automated checks, 1 failed). Judgment pending.
+**Final · 0/48 attempts saved.** Judgment pending.
 
 ## Plan recorded before judging
 
@@ -70,3 +70,17 @@ The [two 16,384-token checks](budget.csv) yielded one completed dashboard in 528
 ## Prompt screen
 
 Keep inherited sampling and 8,192 tokens throughout. Nano retains low effort because the alternative sampling tied its readiness. Muse retains low because medium traded a better repair for a missed review command, and high lost submissions. Flash advances at medium because it improved both weaker tasks and preserved the other three. Compare three system additions per model on cases 8 through 12 with the unchanged user prompt. Use the same single-reviewer approach as the inference screen.
+
+[Prompt screen outcomes](prompts.csv) in the same case order follow.
+
+| Model | Default at selected effort | Procedure | Evidence | Delegation |
+|---|---|---|---|---|
+| Nano | BAAAA | BAAAA | BAAAA | BAAAA |
+| Muse | BCBAA | BCACA | BCACB | BABCA |
+| Flash | BAAAA | BAAAA | BAACA | BAAAA |
+
+None improved readiness without introducing a material defect. All three Muse variants and Flash evidence used a NUL separator and failed the additional browser test. In #5 the handoff cited a Support question as evidence for a messaging hold. Even a short response can require factual edits.
+
+## Matched repeat
+
+Freeze all three at the default prompt, inherited sampling and 8,192 tokens. Only Flash changes effort (low to medium). Nano and Muse repeat their baseline settings to measure run variation. Compare the same 16 assignments per model and report changes by case. No extra tuning based on this round.

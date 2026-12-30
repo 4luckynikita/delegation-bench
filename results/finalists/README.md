@@ -1,6 +1,6 @@
 # Three finalists on Hermes
 
-**Baseline · 48/48 attempts saved.** Nano (16 passed automated checks). Muse (2 failed, 14 passed automated checks). Flash (16 passed automated checks). Judgment pending.
+**Inference · 0/35 attempts saved.** Judgment pending.
 
 ## Plan recorded before judging
 
@@ -36,3 +36,19 @@ A real Hermes request against a scripted endpoint sent no sampling overrides. Th
 For screening, use structured requests for 8, 9, 10, 11 and 12. Reserve cases 2, 3 and 6 and natural wording for the matched comparison. Prefer more ready results with no loss in useful outcomes or new material defects. Require evidence of a gain before promoting a change. Break ties by simplicity and then worker time. Track length, tool and timeout failures separately. Consider 16,384 only where truncation persists. Keep acceleration and weight formats fixed for the main comparison.
 
 The `--guidance` choices are default (no change), procedure, evidence and delegation. Delegation explicitly addresses this harness’s command restrictions. Treat any benefit from it as specific to this workflow. See [relay.py](../../relay.py) for the exact wording and fields. Prompt additions apply to the system message. The user assignment stays unchanged.
+
+## Baseline results
+
+The [48 runs](baseline.csv) passed 46 automated checks. Both failures were Muse handoffs over 120 words. Three intermediate calls reached the output limit on the dashboard, but all three workers recovered. No submission ended at the limit.
+
+| Model | Ready | Minor edits | Major edits | Reject | Mean score | Median worker seconds |
+|---|---:|---:|---:|---:|---:|---:|
+| Nano | 14 | 2 | 0 | 0 | 96.48 | 79.7 |
+| Flash | 10 | 5 | 1 | 0 | 92.81 | 120.1 |
+| Muse | 8 | 5 | 3 | 0 | 87.34 | 113.2 |
+
+All three reviewers agreed on 38 of 48 grades and on 44 of 48 decisions to accept with at most minor edits. Two A majorities became B after inspection. In #30 the west read leaked at r1, earlier than claimed. In #35 the final highest revision masked a possible rollback on the preceding event. The separate browser test confirmed a NUL delimiter collision in #42. Scores keep the panel medians. Verdicts include corrections. A, B, C and R correspond to the four outcome columns in order.
+
+## Inference screen
+
+Compare the structured baseline with three Nano profiles (vendor sampling at low and high, inherited at high) and two each for Muse and Flash (the higher efforts above). Rotate the order within each case. Review screen submissions against the same rubric with automated checks and one blind Codex assessment. Reserve the full panel for matched rounds. A version lookup timed out after the first Nano response, before a report was written. The incomplete measurement was retained privately and replaced once.

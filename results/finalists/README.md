@@ -1,6 +1,6 @@
 # Three finalists on Hermes
 
-**Budget · 0/2 attempts saved.** Judgment pending.
+**Prompts · 0/45 attempts saved.** Judgment pending.
 
 ## Plan recorded before judging
 
@@ -64,3 +64,9 @@ Compare the structured baseline with three Nano profiles (vendor sampling at low
 Nano high ran out of output repeatedly on one investigation and one dashboard patch. Recheck those two failures with 16,384 tokens as diagnostics. Muse high and Flash xhigh exhausted the tool budget on the repair task. Flash xhigh also produced a NUL collision (#35, displayed 75 instead of 34). Two handoffs (#24 and #34) included command syntax instead of clean drafts despite passing the mechanical check. No command ran on either handoff.
 
 Temperature columns are maxima of sampled sensor readings over the attempt. Each five-second GPU sample takes the highest valid reading among up to 32 candidate keys in [the collector](../../sensors.m). The fan curve uses a cluster average, which can differ.
+
+The [two 16,384-token checks](budget.csv) yielded one completed dashboard in 528 seconds and a tool-limit failure on the investigation. Reruns are stochastic. These two observations cannot isolate the effect of the limit. Keep the original measurements in the screen.
+
+## Prompt screen
+
+Keep inherited sampling and 8,192 tokens throughout. Nano retains low effort because the alternative sampling tied its readiness. Muse retains low because medium traded a better repair for a missed review command, and high lost submissions. Flash advances at medium because it improved both weaker tasks and preserved the other three. Compare three system additions per model on cases 8 through 12 with the unchanged user prompt. Use the same single-reviewer approach as the inference screen.

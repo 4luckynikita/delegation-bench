@@ -1,0 +1,3 @@
+id,model,case,style,automatic,verdict,variant,effort,sampling,guidance,output,seconds,tools,denied,calls,length_calls,output_tokens,reasoning_tokens,samples,fair,serious_or_higher,peak_p_core_c,peak_e_core_c,peak_gpu_c,peak_fan0_rpm,peak_fan1_rpm,peak_system_w
+1,Nano,11,structured,needs_review,A,high-inherit,high,inherit,default,16384,528.1,19,0,8,0,30324,28985,106,68,0,106.64,98.81,106.18,5362.57,5797.66,121.66
+2,Nano,9,structured,tool_limit,R,high-nano,high,nano,default,16384,85.96,21,9,12,0,1544,855,18,0,0,77.42,69.09,75.54,3091.77,3345.32,107.32

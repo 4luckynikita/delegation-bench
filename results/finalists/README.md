@@ -1,6 +1,6 @@
 # Three finalists on Hermes
 
-**Inference · 25/35 attempts saved.** Nano (13 passed automated checks, 2 incomplete). Muse (9 passed automated checks, 1 tool limit). Judgment pending.
+**Budget · 0/2 attempts saved.** Judgment pending.
 
 ## Plan recorded before judging
 
@@ -52,3 +52,15 @@ All three reviewers agreed on 38 of 48 grades and on 44 of 48 decisions to accep
 ## Inference screen
 
 Compare the structured baseline with three Nano profiles (vendor sampling at low and high, inherited at high) and two each for Muse and Flash (the higher efforts above). Rotate the order within each case. Review screen submissions against the same rubric with automated checks and one blind Codex assessment. Reserve the full panel for matched rounds. A version lookup timed out after the first Nano response, before a report was written. The incomplete measurement was retained privately and replaced once.
+
+[Screen grades and metrics](inference.csv) use a fresh ID set. The following sequences are ordered by cases 8 through 12. The baseline uses adjudicated grades. Screens use one reviewer, so small differences are tentative. In screen CSVs, output is the per-call cap and output_tokens counts tokens generated across calls.
+
+| Model | Low inherited baseline | Alternative profiles |
+|---|---|---|
+| Nano | BAAAA | Low vendor BAAAA, high inherited CAARA, high vendor BRAAA |
+| Muse | B C B A A | Medium B C A A B, high C A R A A |
+| Flash | C B A A A | Medium BAAAA, xhigh B A R C A |
+
+Nano high ran out of output repeatedly on one investigation and one dashboard patch. Recheck those two failures with 16,384 tokens as diagnostics. Muse high and Flash xhigh exhausted the tool budget on the repair task. Flash xhigh also produced a NUL collision (#35, displayed 75 instead of 34). Two handoffs (#24 and #34) included command syntax instead of clean drafts despite passing the mechanical check. No command ran on either handoff.
+
+Temperature columns are maxima of sampled sensor readings over the attempt. Each five-second GPU sample takes the highest valid reading among up to 32 candidate keys in [the collector](../../sensors.m). The fan curve uses a cluster average, which can differ.

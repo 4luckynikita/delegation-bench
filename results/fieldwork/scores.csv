@@ -1,0 +1,71 @@
+id,model,case,automatic,verdict,notes,claude,gemini,seconds,tools,calls,denied,samples,peak_gpu_c,peak_p_core_c,peak_fan0_rpm,peak_fan1_rpm
+1,Qwen 122B,24,needs_review,A,,A,A,125.66,10,9,0,26,93.3,93.5,3440.1,3744.3
+2,Qwen 122B,21,needs_review,A,,B,A,82.74,5,5,0,17,93.0,95.4,3402.4,3672.6
+3,Flash,23,needs_review,A,,A,A,97.05,12,14,4,20,92.6,92.0,4260.6,4583.1
+4,Nano,23,needs_review,A,,A,A,44.69,6,6,0,9,93.7,95.6,2702.8,2918.2
+5,Qwen 122B,17,failed,B,preserve test block,B,B,102.92,7,6,0,21,93.0,92.5,3465.5,3753.6
+6,Flash,22,needs_review,A,,A,A,76.03,10,13,4,16,85.7,87.6,4198.5,4528.4
+7,Nano,17,needs_review,A,,A,A,89.54,10,10,2,18,93.0,90.4,3953.3,4223.3
+8,Ornith,17,request_limit,X,,X,X,271.68,17,20,10,55,96.0,96.5,4103.0,4526.3
+9,Flash,24,needs_review,A,,A,A,148.77,15,17,2,30,93.6,93.7,4247.7,4583.3
+10,Nano,14,needs_review,A,,A,A,106.72,10,10,2,22,107.2,107.5,3877.7,4181.2
+11,Coder Next,24,request_limit,X,,X,X,60.87,7,20,14,13,83.4,89.7,2787.0,3012.1
+12,Qwen 122B,22,needs_review,A,,B,A,83.64,7,7,1,17,86.3,95.2,2696.3,2923.0
+13,Coder Next,22,request_limit,X,,X,X,49.34,5,20,15,10,73.9,82.0,3788.0,4081.2
+14,Qwen 122B,15,failed,B,wrong window boundary and changed test block,C,C,169.66,10,17,8,34,92.9,93.7,3532.4,3803.8
+15,Flash,17,needs_review,A,,A,A,96.74,8,11,3,20,92.2,90.6,4220.6,4512.3
+16,Coder Next,21,request_limit,X,,X,X,51.48,9,20,10,11,80.9,87.6,2940.4,3156.3
+17,Nano,20,needs_review,A,,A,A,72.71,10,11,5,15,107.2,109.9,2441.0,2641.8
+18,Coder Next,25,request_limit,X,,X,X,80.44,7,20,12,17,83.5,90.9,2872.3,3092.3
+19,Ornith,26,failed,C,invalid journal and malformed test,C,C,428.54,9,20,12,86,89.1,90.8,3984.9,4331.5
+20,Ornith,14,request_limit,X,,X,X,224.87,14,20,5,45,93.2,91.4,4059.8,4393.7
+21,Qwen 122B,26,failed,B,preserve test block,B,B,108.71,9,9,0,22,91.2,91.7,3465.0,3725.8
+22,Coder Next,16,request_limit,X,,X,X,62.76,5,20,14,13,75.0,84.2,3296.2,3570.2
+23,Flash,16,needs_review,A,,A,A,145.06,9,12,3,29,95.4,99.6,4150.5,4529.6
+24,Ornith,13,request_limit,X,,X,X,134.73,10,20,11,27,91.7,91.0,4039.1,4368.8
+25,Flash,20,needs_review,A,,A,A,92.66,6,8,3,19,95.6,94.9,3879.8,4194.0
+26,Nano,15,failed,G,ambiguous initial ordering,B,B,92.05,7,6,0,19,104.8,101.7,3486.4,3794.1
+27,Nano,21,needs_review,A,,A,A,70.76,10,11,4,15,92.9,95.8,5358.6,5817.6
+28,Qwen 122B,25,needs_review,B,contradictory UTC comments,B,A,130.55,9,8,1,26,90.6,91.5,3410.1,3691.1
+29,Qwen 122B,13,needs_review,B,missing limits,B,B,101.98,7,7,0,21,92.2,92.6,3427.9,3716.1
+30,Ornith,24,tool_limit,X,,X,X,292.54,6,20,23,59,89.9,88.5,4082.2,4431.8
+31,Flash,18,needs_review,A,,A,A,106.7,11,17,6,22,90.8,90.6,4233.8,4569.5
+32,Nano,24,needs_review,A,,A,A,43.14,7,6,0,9,84.6,86.2,3975.3,4258.7
+33,Coder Next,17,request_limit,X,,X,X,45.69,11,20,10,10,81.8,88.9,2792.7,3019.4
+34,Qwen 122B,19,needs_review,B,missing limits,B,A,133.38,7,12,5,27,89.2,90.0,3514.6,3802.0
+35,Qwen 122B,20,needs_review,B,missing limits,B,A,93.72,5,5,0,19,99.2,100.7,3186.7,3428.8
+36,Nano,13,needs_review,A,,A,A,75.91,6,4,0,16,105.3,107.8,3429.3,3728.8
+37,Qwen 122B,23,needs_review,B,missing limits,B,A,134.59,8,11,3,27,85.9,89.9,3507.2,3794.5
+38,Coder Next,14,request_limit,X,,X,X,140.33,4,20,17,28,85.2,88.5,3091.5,3361.9
+39,Ornith,20,failed,B,non-ASCII header handling,B,B,276.53,15,19,8,56,92.0,91.8,3986.2,4318.6
+40,Flash,14,needs_review,A,,A,A,108.75,9,9,3,22,96.1,94.2,4257.3,4582.7
+41,Ornith,15,request_limit,X,,X,X,430.15,14,20,13,86,93.5,92.7,4093.2,4432.7
+42,Coder Next,18,request_limit,X,,X,X,70.96,4,20,14,15,91.6,91.5,2787.2,3006.1
+43,Ornith,25,request_limit,X,,X,X,223.6,16,20,6,45,95.3,95.5,4046.9,4382.7
+44,Coder Next,19,failed,C,validation and exception handling,C,C,36.92,6,9,3,8,81.0,89.9,2750.5,2987.8
+45,Ornith,23,needs_review,A,,A,A,119.97,11,17,7,24,89.6,90.8,4071.9,4369.8
+46,Flash,21,needs_review,A,,A,A,97.76,11,16,7,20,90.1,92.5,4209.9,4527.6
+47,Flash,13,needs_review,A,,A,A,68.09,9,13,4,14,91.0,90.4,4270.1,4636.4
+48,Flash,15,needs_review,A,,A,A,127.41,9,12,4,26,94.0,90.6,4246.0,4569.1
+49,Nano,18,needs_review,A,,A,A,49.36,7,6,0,10,90.3,92.7,3833.2,4153.1
+50,Coder Next,20,request_limit,X,,X,X,55.69,2,20,19,12,73.5,82.1,3537.2,3828.7
+51,Flash,26,needs_review,A,,A,A,88.62,10,13,4,18,89.7,92.8,4222.7,4581.6
+52,Coder Next,26,request_limit,X,,X,X,42.48,2,20,19,9,80.8,88.2,2776.6,2994.0
+53,Nano,25,needs_review,A,,A,A,104.64,11,14,4,21,91.8,96.9,5355.6,5791.1
+54,Coder Next,15,request_limit,X,,X,X,75.57,7,20,13,16,81.7,90.9,2797.2,3022.9
+55,Coder Next,13,failed,B,preserve test block,B,B,27.65,6,7,1,6,79.9,88.1,2930.2,3170.6
+56,Ornith,19,request_limit,X,,X,X,267.04,5,20,16,54,93.6,90.7,3939.9,4257.0
+57,Ornith,18,request_limit,X,,X,X,247.56,17,20,9,50,95.2,95.7,4069.6,4380.5
+58,Nano,16,needs_review,A,,A,A,100.56,9,10,2,21,96.1,97.6,3960.0,4255.0
+59,Qwen 122B,16,failed,B,preserve test block,B,B,133.41,5,9,4,27,91.4,95.4,3499.3,3753.8
+60,Ornith,22,tool_limit,X,,X,X,242.04,7,17,12,49,94.9,96.5,4141.5,4486.7
+61,Ornith,21,needs_review,A,,A,A,261.12,15,16,5,52,89.5,92.5,3985.4,4316.2
+62,Flash,25,needs_review,A,,A,A,125.57,10,14,4,25,89.6,94.2,4233.4,4568.6
+63,Nano,22,needs_review,A,,A,A,49.12,6,7,1,10,99.2,101.9,0,0
+64,Flash,19,needs_review,A,,A,A,89.85,6,9,3,18,96.2,93.1,4221.0,4527.8
+65,Nano,26,needs_review,A,,A,A,66.07,7,6,0,14,91.0,88.1,3921.7,4186.1
+66,Qwen 122B,14,needs_review,B,unsupported full coverage claim,B,B,75.22,7,7,0,15,80.9,90.1,3509.3,3764.4
+67,Ornith,16,request_limit,X,,X,X,369.48,9,20,14,74,92.3,92.5,4060.7,4380.5
+68,Coder Next,23,incomplete,X,,X,X,31.56,2,15,8,7,79.3,87.8,2806.6,3041.2
+69,Nano,19,needs_review,A,,A,A,180.84,13,15,4,37,96.9,91.5,4233.8,4582.4
+70,Qwen 122B,18,needs_review,A,,B,A,78.41,5,5,0,16,88.0,85.5,3531.8,3802.2

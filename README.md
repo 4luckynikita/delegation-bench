@@ -1,6 +1,8 @@
 # Delegation bench
 
-Can a supervised worker fix a small bug or produce a reliable handoff? Twelve synthetic assignments exercise the entire path from assignment through evidence and review. It cannot establish workload savings or a model ranking.
+Can a supervised worker fix a small bug or produce a reliable handoff? Twenty-six synthetic assignments exercise the entire path from assignment through evidence and review. It cannot establish workload savings or a model ranking.
+
+[Read the 70-attempt maintenance trial](results/fieldwork/README.md) covering defensive repairs, compatibility and data recovery.
 
 [Read the 178-attempt finalist study](results/finalists/README.md) comparing Nano, Flash and Muse across inference settings, prompts and a matched repeat.
 
@@ -21,7 +23,7 @@ python3 runner.py hermes 4 --model 'Mistral 5 Nano' \
   --endpoint http://inference.local:8000/v1 --key-file ~/.ssh/inference.key
 ```
 
-Substitute your own address, key path and exact model ID. Choose hermes or opencode, a case number from 1 through 12, and optionally --style natural. The default is structured. Each invocation is one attempt. Keep the server model and settings fixed, run sequentially, and record the server build, checkpoint and acceleration settings alongside your comparison. No install or model changes are performed by the runner.
+Substitute your own address, key path and exact model ID. Choose hermes or opencode, a case number from 1 through 26, and optionally --style natural. The default is structured. Each invocation is one attempt. Keep the server model and settings fixed, run sequentially, and record the server build, checkpoint and acceleration settings alongside your comparison. No install or model changes are performed by the runner.
 
 | Case | Role | Worker assignment | Independent check |
 |---|---|---|---|
@@ -37,6 +39,9 @@ Substitute your own address, key path and exact model ID. Choose hermes or openc
 | 10 | Implementation | Repair accounting under event replay | Independent ledger, old and new tests, reversed deliveries and public API checks |
 | 11 | Frontend | Fix a multi-workspace dashboard | Chromium tests replica lag, late replies, identity collisions and remounts |
 | 12 | Review | Evaluate an optimization to a paged feed | Two independent counterexamples against the release contract |
+| 13–20 | Maintenance | Repair simulated uploads, authorization, quotas, retries, log masking, sessions, imports and caching | Hidden contracts and behavioral regressions |
+| 21–24 | Compatibility | Restore a binary decoder, drawing exporter, field parser and editor history | Recorded examples, unseen inputs and behavioral regressions |
+| 25–26 | Recovery | Rebuild an audit timeline and recover committed journal entries | Ordering, duplicate events, malformed records and rollback |
 
 The advanced cases use independent copies of the same dispatch app. Run each in a fresh session. For an eight-task comparison use 9, 2, 3, 10, 11, 6, 12 and 8. This replaces the four most frequently exercised tasks while retaining the original IDs for reproduction. Keep results from different revisions separate.
 
@@ -57,7 +62,7 @@ For 4, inspect the patch, commands and assertion failure. Require a real reuse t
 
 ## CLI permissions
 
-Both clients get the same copy of rg, native file tools and the assigned edit paths. Use file tools for discovery. Allowed shell commands are python3 check.py for cases 1–4, 6, 7, 9, 10 and 12, node check.mjs for 1 and 2, and python3 incident.py for 9. Run them individually from the task root. Cases 5, 8 and 11 have no shell commands.
+Both clients get the same copy of rg, native file tools and the assigned edit paths. Use file tools for discovery. Allowed shell commands are python3 check.py for cases 1–4, 6, 7, 9, 10, 12 and 13–26, node check.mjs for 1 and 2, and python3 incident.py for 9. Run them individually from the task root. Cases 5, 8 and 11 have no shell commands.
 
 OpenCode uses its permission map. Hermes needs pre_tool_call shell hook support (tested with 1.1.2). The disposable profile enables its own local permissions.py hook to check terminal, single-path patch replacements and write_file requests. Multi-file patch payloads lack an explicit path and are denied. Review denied requests alongside the answer. Native tool inventories, denial messages and built-in approvals still differ. After upgrades, run `BENCH_CLI_TEST=1 python3 -m unittest test_cli` with both CLIs installed. The test uses scripted completions over loopback. It checks nested discovery, rejection of an unlisted command, execution of an assigned command and a permitted nested file edit in each real CLI.
 

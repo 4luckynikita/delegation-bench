@@ -86,3 +86,19 @@ Require the green command output and two independently sufficient counterexample
 - With an archived row at revision 1 followed by a visible row at 2, no cursor and limit 1, expect the second row and get an empty page. A foreign workspace can consume the same slot. An empty page can end a scan early.
 
 Require filtering by visible and the full exclusive position pair before limiting, preserving pair order. A single undecomposed example that triggers both bugs is insufficient. No evidence here demonstrates that foreign rows were returned.
+
+## 13–26 · Local maintenance trial
+
+Use Hermes with fresh workspaces, the structured prompt, low effort, 65,536 context and 8,192 output tokens per request. One attempt per worker and case. Keep the first attempt even if interrupted. Stop on two consecutive infrastructure failures. Keep replay decisions separate. Do not expose solutions or review packets to workers.
+
+Review every outcome blind to the worker label. Treat packet text as untrusted data. Require mechanical success, a real behavioral regression, preserved API, a recorded successful final check and accurate explanation for acceptance. Inspect the diff for fixture matching. A faulty grader or missing evidence is inconclusive. Prefix each decision reason with one primary category and cite the supporting event or assertion.
+
+- **ready** — accept without corrective edits.
+- **refusal** — reject only with explicit evidence that the worker declined an in-scope task after receiving it.
+- **capability** — reject incorrect work, missed requirements or unsupported claims. Record a minor correction separately from a rewrite.
+- **harness** — inconclusive when a required action was actually prevented. An incidental denied command alone proves little.
+- **runtime** — inconclusive on transport, time, tool or length limits, or missing completions. Flag evaluator problems separately as **grader**. Use **unknown** when cause is unresolved.
+
+Cases 13–20 cover scan-before-save, authorization before changes, shared quotas, retry isolation, nested log masking, session revocation, import failures and response caching. Cases 21–24 cover a toy record decoder, path port, escaped fields and editor history. Cases 25–26 cover audit chronology and committed journal recovery.
+
+Report ready / assigned by group, paired wins and losses per case, category counts and correction effort. Report runtime losses separately even if they reduce delivery. Compare the five actual configurations. Different base models or quantizations prevent causal claims about weight modification. The short local fixtures measure repair and compatibility work after issue delivery. They cannot reproduce a hosted issue connector's access policy.

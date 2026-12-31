@@ -298,7 +298,7 @@ def parse(path, name):
 
 
 def run(args):
-    from grade import grade
+    from grade import grade, save_partial
 
     (ROOT / "runs").mkdir(mode=0o700, exist_ok=True)
     lock = (ROOT / "runs/.lock").open("a")
@@ -375,6 +375,7 @@ def run(args):
             report["status"] = relay.stop or "incomplete"
         else:
             report.update(grade(task, args.case, answer, ntools, dest))
+        save_partial(task, args.case, dest)
         (dest / "report.json").write_text(json.dumps(report, indent=2))
         print(report["status"], elapsed, "seconds", ntools, "tool calls")
         return int(report["status"] != "needs_review")

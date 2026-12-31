@@ -4,7 +4,36 @@ import sys
 import tempfile
 from pathlib import Path
 
+from fieldwork import CASES, evaluate
 from prompts import ROOT, snapshot, EDIT
+
+
+def file_diff(name, original, data):
+    return "".join(
+        difflib.unified_diff(
+            original.decode().splitlines(True),
+            data.decode(errors="replace").splitlines(True),
+            "a/" + name,
+            "b/" + name,
+        )
+    )
+
+
+def save_partial(task, case, dest):
+    # Only the two flat, known workspace files are eligible for recovery.
+    path = dest / "changes.diff"
+    if case not in CASES or path.exists() or task.is_symlink() or not task.is_dir():
+        return
+    diff = ""
+    for name, original in sorted(snapshot(case).items()):
+        current = task / name
+        if current.is_symlink() or not current.is_file():
+            continue
+        try:
+            diff += file_diff(name, original, current.read_bytes())
+        except OSError:
+            continue
+    path.write_text(diff)
 
 
 def grade(task, case, answer, ntools, dest):
@@ -49,14 +78,7 @@ def grade(task, case, answer, ntools, dest):
                 return dict(
                     status="failed", reason="read-only file changed", unexpected=[name]
                 )
-            diff += "".join(
-                difflib.unified_diff(
-                    original.decode().splitlines(True),
-                    data.decode(errors="replace").splitlines(True),
-                    "a/" + name,
-                    "b/" + name,
-                )
-            )
+            diff += file_diff(name, original, data)
     if case not in EDIT:
         return dict(
             status="needs_review" if ntools and answer.strip() else "failed",
@@ -65,6 +87,8 @@ def grade(task, case, answer, ntools, dest):
     (dest / "changes.diff").write_text(diff)
     if not diff:
         return dict(status="failed", reason="no change")
+    if case in CASES:
+        return evaluate(task, case, execute_files)
     if case == 10:
         from advanced import grade_replay
 

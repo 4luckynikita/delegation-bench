@@ -7,6 +7,7 @@ import random
 import re
 import secrets
 from pathlib import Path
+from fieldwork import CASES
 from prompts import ROOT, snapshot
 
 RUNS = ROOT / "runs"
@@ -14,9 +15,16 @@ RUNS = ROOT / "runs"
 
 def evidence(run):
     report = json.loads((run / "report.json").read_text())
-    if report["status"] != "needs_review":
+    if report["case"] not in CASES and report["status"] != "needs_review":
         raise ValueError(f"{run.name} did not pass mechanical checks")
     pieces = [(run / "prompt.txt").read_text(), (run / "answer.txt").read_text()]
+    if report["case"] in CASES:
+        details = {
+            k: report.get(k) for k in ("reason", "exit_code", "tools", "unexpected")
+        }
+        details["status"] = report["status"].split(":", 1)[0]
+        details["finishes"] = [c.get("finish") for c in report.get("calls", [])]
+        pieces.append(json.dumps(details))
     if report["case"] != 8:
         if "snapshot_sha256" in report:
             raw = (run / "snapshot.json").read_bytes()
@@ -53,7 +61,10 @@ def evidence(run):
                     pieces.append(
                         "Command " + command + "\n" + str(state.get("output", ""))
                     )
-            if event["type"] == "tool_result" and event.get("name") == "terminal":
+            if event["type"] == "tool_result" and (
+                event.get("name") == "terminal"
+                or (report["case"] in CASES and event.get("is_error"))
+            ):
                 pieces.append(str(event.get("output")))
     return re.sub(r"/private/tmp/[^/\s]+/", "<temp>/", "\n\n".join(pieces))
 

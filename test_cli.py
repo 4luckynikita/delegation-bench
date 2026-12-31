@@ -100,3 +100,58 @@ class CliCheck(unittest.TestCase):
                 )
             )
         self.assertTrue((task / path).read_text().startswith("# checked"))
+
+    def test_hermes_fieldwork(self):
+        from fieldwork import CASES
+        from grade import grade
+        from prompts import prompt
+        from runner import parse
+
+        item = CASES[13]
+        steps = [
+            ("read_file", dict(path="solution.py")),
+            ("read_file", dict(path="check.py")),
+            (
+                "write_file",
+                dict(path="solution.py", content=item.source(item.reference)),
+            ),
+            (
+                "write_file",
+                dict(
+                    path="check.py",
+                    content=item.workspace()["check.py"].decode()
+                    + item.regression
+                    + "\n",
+                ),
+            ),
+            ("terminal", dict(command="python3 check.py", description="Run checks")),
+        ]
+        with tempfile.TemporaryDirectory(dir="/private/tmp") as tmp, Relay(
+            "", "", "mock", "local-test", 13
+        ) as relay:
+            root = Path(tmp)
+            responses = iter(range(len(steps) + 1))
+            relay.capture = lambda body: reply(next(responses), steps)
+            task, env, cmd = setup(root, "hermes", relay, prompt(13, "structured"))
+            thread = threading.Thread(target=relay.serve_forever, daemon=True)
+            thread.start()
+            try:
+                rc, _ = launch(root, "hermes", relay, task, env, cmd, root)
+            finally:
+                relay.shutdown()
+                thread.join()
+            self.assertEqual(rc, 0, relay.stop)
+            answer, tools, finished = parse(root / "events.jsonl", "hermes")
+            self.assertTrue(finished)
+            self.assertEqual(tools, 5)
+            events = [
+                json.loads(line)
+                for line in (root / "events.jsonl").read_text().splitlines()
+                if line.startswith("{")
+            ]
+            results = [e for e in events if e["type"] == "tool_result"]
+            self.assertFalse(any(e.get("is_error") for e in results))
+            self.assertEqual(results[-1]["name"], "terminal")
+            self.assertEqual(json.loads(results[-1]["output"])["exit_code"], 0)
+            result = grade(task, 13, answer, tools, root)
+            self.assertEqual(result["status"], "needs_review", result)

@@ -1,5 +1,7 @@
 from pathlib import Path
 
+from fieldwork import CASES, WORK as FIELD_WORK
+
 ROOT = Path(__file__).resolve().parent
 GOAL = "Fix cached shipping quotes overwriting an order's own attempt fees."
 RULES = (
@@ -101,7 +103,13 @@ BRIEFS = {
 }
 
 
+BRIEFS.update({i: (item.goal, item.contract, FIELD_WORK) for i, item in CASES.items()})
+EDIT.update(dict.fromkeys(CASES, ("solution.py", "check.py")))
+
+
 def snapshot(case):
+    if case in CASES:
+        return CASES[case].workspace()
     if case == 8:
         return {}
     folder = ROOT / FOLDERS[case]

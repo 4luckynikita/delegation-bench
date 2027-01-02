@@ -2,6 +2,8 @@
 
 Can a supervised worker fix a small bug or produce a reliable handoff? Twenty-six synthetic assignments exercise the entire path from assignment through evidence and review. It cannot establish workload savings or a model ranking.
 
+[Read the handoff and context study](results/handoffs/README.md) covering prompt detail, regression tests, compression and fan behavior.
+
 [Read the 70-attempt maintenance trial](results/fieldwork/README.md) covering defensive repairs, compatibility and data recovery.
 
 [Read the 178-attempt finalist study](results/finalists/README.md) comparing Nano, Flash and Muse across inference settings, prompts and a matched repeat.

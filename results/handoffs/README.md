@@ -60,3 +60,24 @@ After seeing that result I checked whether each submitted suite could detect fou
 On quotes, all three workers removed the same erroneous fee copy. The scope test missed an extra provider call, a second charge on retry and a fee incorrectly given to a fresh order. On webhooks, all three recognized that event identity is independent of delivery receipts. Only the algorithm test caught accidental deduplication across jobs within one workspace. Its fixture also gave a retry different values for an immutable event. That fixture needs correction even though the implementation passed. The scope test named ordering but never applied a distinct older revision last.
 
 A blind Claude Code inspection of the six diffs found the same gaps in the scope submissions. The independent reviewer did not run the tests. Codex ran the probes separately. For vetted lab submissions only, pass a case number and the reviewed check.py file to coverage_probe.py using the repository Python environment.
+
+## When a larger window helped
+
+[Per-run measurements](recall.csv) use the same local model for summaries and answers. Each synthetic history includes a correction to an earlier decision. The documents are repetitive reports generated for this experiment. Each condition ran once. The server was warm, repeated prefixes could be cached and durations combine model calls. These are observations about the tested histories, not a recommended threshold for every agent.
+
+**Component replay.** With 8,192 tokens explicitly reserved for output, the installed compressor triggered at 48,742 for the 65,536 window and 92,160 for 131,072. A 25% preference had the same effective trigger as 50% at the larger window. We used an explicit 48,742-token cap for a timing control. All three short controls returned six of six fields in order.
+
+| About 51,700 input tokens | Smaller window | Larger window | Larger with early trigger |
+|---|---|---|---|
+| Release | Summary cut off | Six correct, wrong shape | Summary cut off |
+| Import | Six correct after summary | Six correct | Summary cut off |
+
+For import, successful compression reduced the prompt to 15,098 tokens. Summarizing and then answering took 147.5 s, compared with 64.2 s for the direct answer. Different histories and single trials make this an illustration of cost. A larger window can itself cost more to process.
+
+**Scoring.** The original strict scorer expected an array of six ordered values. A release answer returned a one-element array holding a keyed object. The supplementary recall check accepts the same six exact keys, types and values by name. A format miss remains a strict failure. The request did not explicitly forbid objects. A rejected summary gets no recall score. The experiment stops at that failure instead of simulating every recovery path of an interactive agent. A truncated summary is evidence about the output budget. It does not demonstrate forgotten facts in a completed summary.
+
+**Profile check.** Two disposable agent instances used the local provider settings with matching main and provider context lengths. The 8,192-token output limit was set in the provider request body, without an explicit compressor reservation. The installed agent triggered at 55,705 and 98,304. The 50% preference alone does not predict those values. The compressor applies a minimum percentage below 512,000 and a minimum token policy relative to usable input. The larger window is a client change within the server's existing ceiling.
+
+A second release history had 56,333 tokens. A loopback recorder passed the agent’s streaming summary request to the local server. The smaller profile reached its 8,192-token output limit with 8,191 reasoning tokens. Hermes retained the original history. We recorded the summary failure without asking for a final answer. The larger profile did not trigger compression. Final answers use a direct call on the resulting history, so these are profile and compressor checks, not end-to-end conversations.
+
+The larger profile returned all six values in order in 76.2 seconds. Its smaller counterpart spent 159.1 seconds on the failed summary alone. The follow-up used the installed agent's compressor with a temporary provider configuration and a loopback streaming relay. The public component script covers the first nine runs. The last two are a separate local validation, with results only. The observed benefit was avoiding a fragile compression step at this history length. A longer session can still reach the same failure later. These data give no basis to recommend 256K or to claim a general coding improvement.

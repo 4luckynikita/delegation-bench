@@ -1,0 +1,12 @@
+test,task,window,trigger,input,after,summary,summary_tokens,form,strict,correct_of_six,seconds
+component,import,131072,92160,51686,51686,none,,positional,True,6,64.2
+component,import,131072,48742,51686,,length,8192,no answer,,,152.9
+component,import,65536,48742,51686,15098,stop,6116,positional,True,6,147.5
+component,release,131072,92160,2509,2509,none,,positional,True,6,4.5
+component,release,131072,48742,2509,2509,none,,positional,True,6,4.4
+component,release,65536,48742,2509,2509,none,,positional,True,6,7.1
+component,release,131072,92160,51693,51693,none,,named in array,False,6,66.0
+component,release,131072,48742,51693,,length,8192,no answer,,,143.7
+component,release,65536,48742,51693,,length,8192,no answer,,,153.6
+profile,release,131072,98304,56333,56333,none,,positional,True,6,76.2
+profile,release,65536,55705,56333,56333,length,8192,no answer,,,159.1

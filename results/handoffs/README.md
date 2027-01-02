@@ -1,5 +1,7 @@
 # How much direction helps a local worker?
 
+[Follow-up on output limits, compression and reasoning effort](budgets.md) · [Request results](budget-results.csv)
+
 ## Protocol
 
 Six small JavaScript ports of past maintenance problems isolate how much information travels in a handoff. They cover a display migration, reduced motion, a shared clock, copied media, deferred cleanup and a slider. The first two problems informed the design. Four more broaden coverage. The functions use synthetic inputs and expose none of the original application files.

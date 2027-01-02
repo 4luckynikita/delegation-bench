@@ -41,3 +41,22 @@ The same Nano model ran sequentially. The slider passed at every level. Reduced 
 The read-only sampler expired during the first cleanup scope request. The runner resumed the 16 completed cells and restarted the interrupted request. The table includes only the 30 saved responses. Time is client wall time per response, excluding scoring, planning and the interrupted call. No edits were made to outputs before scoring.
 
 For these small functions, the median algorithm handoff added 362 characters beyond the bare ticket, compared with 104 characters for the reference body. This is a proxy for instruction detail, not time spent thinking. The test author knew the historical fixes. Giving away the algorithm can make a model look fast while shifting much of the work to the person writing the ticket.
+
+## Did it carry over to Hermes?
+
+[Six CLI runs](transfer.csv) used isolated workspaces with the same Nano alias and an 8,192 output budget per call. Each scope prompt included edit boundaries and test instructions. Gates added the behavioral contract. Algorithm gave a strategy and, on task 4, a concrete test scenario. That last change combines two kinds of help. The cases were existing repository fixtures outside the six function ports. They had been used in earlier benchmarks.
+
+Every patch passed the hidden behavior checks and the original and submitted suites. Every submitted suite failed against the original broken code and passed on a reference implementation. The harness labels that state `needs_review`. It means the candidate reached review. Nothing was merged into an application.
+
+After seeing that result I checked whether each submitted suite could detect four individual regressions. The [probe](coverage_probe.py) checks each modified implementation against a separate control before running the submitted tests. This is exploratory. The eight faults are specific examples, not a general coverage percentage.
+
+| Actual Hermes assignment | Scope | Gates | Algorithm |
+|---|---:|---:|---:|
+| Quote retry fees, faults detected | 1/4 | 4/4 | 4/4 |
+| Webhook accounting, faults detected | 2/4 | 3/4 | 4/4 |
+| Combined worker time | 152 s | 119 s | 79 s |
+| Combined tool calls | 28 | 23 | 18 |
+
+On quotes, all three workers removed the same erroneous fee copy. The scope test missed an extra provider call, a second charge on retry and a fee incorrectly given to a fresh order. On webhooks, all three recognized that event identity is independent of delivery receipts. Only the algorithm test caught accidental deduplication across jobs within one workspace. Its fixture also gave a retry different values for an immutable event. That fixture needs correction even though the implementation passed. The scope test named ordering but never applied a distinct older revision last.
+
+A blind Claude Code inspection of the six diffs found the same gaps in the scope submissions. The independent reviewer did not run the tests. Codex ran the probes separately. For vetted lab submissions only, pass a case number and the reviewed check.py file to coverage_probe.py using the repository Python environment.

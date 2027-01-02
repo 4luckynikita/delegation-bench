@@ -1,0 +1,7 @@
+case,level,status,brief_chars,calls,tools,seconds,output_tokens
+10,algorithm,needs_review,595,6,12,44.33,2178
+10,gates,needs_review,430,7,17,62.72,3599
+10,scope,needs_review,229,11,22,114.95,6730
+4,algorithm,needs_review,616,4,6,34.79,1826
+4,gates,needs_review,468,5,6,56.58,2986
+4,scope,needs_review,255,4,6,37.22,1862
